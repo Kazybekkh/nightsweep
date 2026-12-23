@@ -1,0 +1,539 @@
+{
+  "savedAt": "2026-12-23T14:08:20.644Z",
+  "workflowRunId": "workflow_run_e4e3f735-f395-41bb-9e05-dd6ebef279b1",
+  "checkpoint": {
+    "id": "workflow_checkpoint_ab178c0f-d95f-48a8-a964-8f57424b2ccd",
+    "phase": "finished",
+    "superstep": 7,
+    "createdAt": "2026-12-23T14:08:20.644Z",
+    "completedNodeIds": [
+      "input",
+      "scan_codebase",
+      "scout_triage",
+      "run_tirion_fix",
+      "verify_quality_gate",
+      "morning_briefing",
+      "write_morning_report",
+      "final"
+    ],
+    "scheduledNodeIds": [
+      "input",
+      "scan_codebase",
+      "scout_triage",
+      "run_tirion_fix",
+      "verify_quality_gate",
+      "morning_briefing",
+      "write_morning_report",
+      "final"
+    ],
+    "matchedEdgeIds": [
+      "input-scan-codebase",
+      "scan-codebase-scout-triage",
+      "scout-triage-run-tirion-fix",
+      "run-tirion-fix-verify-quality-gate",
+      "verify-quality-gate-morning-briefing",
+      "morning-briefing-write-morning-report",
+      "write-morning-report-final"
+    ],
+    "nextNodeIds": [],
+    "state": {
+      "input": {
+        "shiftId": "shift-1798034883630",
+        "crashRecovered": false
+      },
+      "nodes": {
+        "input": {
+          "shiftId": "shift-1798034883630",
+          "crashRecovered": false
+        },
+        "scan_codebase": {
+          "id": "tool_call_bfbc652d-b479-4cb6-bb93-ab9e95794595",
+          "name": "scan_codebase",
+          "ok": true,
+          "content": {
+            "scannedFiles": [
+              "sample-app/src/invoice.js",
+              "sample-app/src/ledger.js",
+              "sample-app/src/validator.js",
+              "sample-app/test/sample-app.test.mjs"
+            ],
+            "findings": [
+              {
+                "choreId": "chore-ledger-duplicate",
+                "title": "Add ledger duplicate ID prevention check",
+                "targetFile": "sample-app/src/ledger.js",
+                "instructions": "Ensure ledger.addEntry throws or rejects duplicate entry IDs."
+              },
+              {
+                "choreId": "chore-invoice-zero-tax",
+                "title": "Add comprehensive zero tax and edge-case tests",
+                "targetFile": "sample-app/test/sample-app.test.mjs",
+                "instructions": "Add test cases for calculateInvoiceSummary with zero tax, negative tax validation, and boundary discounts."
+              },
+              {
+                "choreId": "chore-validator-payload",
+                "title": "Validate malformed payloads and empty items in validator",
+                "targetFile": "sample-app/test/sample-app.test.mjs",
+                "instructions": "Add unit tests for validateInvoicePayload with null, missing email, and invalid item quantities."
+              },
+              {
+                "choreId": "chore-invoice-empty-items",
+                "title": "Add test cases for empty invoice items array",
+                "targetFile": "sample-app/test/sample-app.test.mjs",
+                "instructions": "Add unit tests verifying calculateInvoiceSummary throws on empty items array or invalid item structures."
+              },
+              {
+                "choreId": "chore-validator-email-formats",
+                "title": "Add comprehensive email format edge cases in validator",
+                "targetFile": "sample-app/test/sample-app.test.mjs",
+                "instructions": "Add unit tests for isValidEmail with various malformed formats (missing @, missing domain, spaces)."
+              },
+              {
+                "choreId": "chore-currency-formatting",
+                "title": "Add currency formatting edge-case tests",
+                "targetFile": "sample-app/test/sample-app.test.mjs",
+                "instructions": "Add unit tests for formatCurrency with invalid currencies or negative amounts."
+              },
+              {
+                "choreId": "chore-code-smell-audit",
+                "title": "Audit and ensure zero code smells in sample-app",
+                "targetFile": "sample-app/src/invoice.js",
+                "instructions": "Verify no console.logs, dead code, or unhandled exceptions exist across sample-app source files."
+              }
+            ],
+            "pendingCount": 7,
+            "nextChoreId": "chore-ledger-duplicate",
+            "nextChoreTitle": "Add ledger duplicate ID prevention check",
+            "nextChoreTargetFile": "sample-app/src/ledger.js",
+            "nextChoreInstructions": "Ensure ledger.addEntry throws or rejects duplicate entry IDs."
+          },
+          "metadata": {
+            "durationMs": 14
+          }
+        },
+        "scout_triage": {
+          "id": "run_e0aea2bd-f916-483b-9588-79cd7d033b77",
+          "agentId": "scout-agent",
+          "sessionId": "session_e3281e0a-2dc6-48f8-9faa-eeee406c168d",
+          "traceId": "trace_48ab007b-53d0-45a5-acb1-55414998287c",
+          "content": "Implement a unique ID validation check within `sample-app/src/ledger.js` to reject duplicate transaction entries. Then, update the corresponding test suite in `sample-app/test/sample-app.test.mjs` to verify duplicate prevention logic.",
+          "toolResults": [],
+          "learningItems": 0,
+          "memoriesWritten": 0
+        },
+        "run_tirion_fix": {
+          "id": "tool_call_f9d72b02-c947-4ef7-84b1-ca336e0d40a3",
+          "name": "run_tirion_fix",
+          "ok": true,
+          "content": {
+            "choreId": "chore-ledger-duplicate",
+            "applied": true,
+            "sessionId": "sess_07c9cf823e5865be",
+            "exitCode": 0,
+            "summary": ", sample-app/test/sample-app.test.mjs\ntool: shell, npm test\ntool: apply_patch, sample-app/test/sample-app.test.mjs\ntool: shell, npm test\ntool: shell, git status --short\ntool: shell, git add sample-app/src/ledger.js sample-app/test/sample-app.test.mjs && git commit -m \"Fix chore-ledger-duplicate: Add ledger duplicate ID prevention check\" && git status --short\ntirion: completed in 14s, 9 tool calls, 2 files, gemini-2.5-flash, 98,018 input and 456 output tokens, $0.01, session sess_07c9cf823e5865be"
+          },
+          "metadata": {
+            "durationMs": 15279
+          }
+        },
+        "verify_quality_gate": {
+          "id": "tool_call_667a54cb-75af-47cb-93fe-4fb2d521e461",
+          "name": "verify_quality_gate",
+          "ok": true,
+          "content": {
+            "passed": true,
+            "testsPassed": true,
+            "hygienePassed": true,
+            "sonarStatus": "SKIPPED",
+            "details": "✔ Invoice calculations and formatting (13.786429ms)\n✔ Ledger core functionality (1.116633ms)\n✔ Validator core functionality (0.39747ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 68.025072"
+          },
+          "metadata": {
+            "durationMs": 105
+          }
+        },
+        "morning_briefing": {
+          "id": "run_56a74216-be1f-47d2-b96c-78719fd3fffb",
+          "agentId": "briefing-agent",
+          "sessionId": "session_01f765e6-e33d-4cc8-8c7c-d4fcd9bafddd",
+          "traceId": "trace_ba3e33cf-1809-4c02-a05c-c0d209792bff",
+          "content": "During shift-1798034883630, the overnight crew successfully scanned and resolved the ledger duplicate issue using Tirion. The quality gate verified the fix successfully through test execution, though the Sonar analysis was intentionally skipped. No crashes were encountered, leaving the system in a stable state for the morning team.",
+          "toolResults": [],
+          "learningItems": 0,
+          "memoriesWritten": 0
+        },
+        "write_morning_report": {
+          "id": "tool_call_692eb7cf-23fa-4774-bfc2-6fff7b54812a",
+          "name": "write_morning_report",
+          "ok": true,
+          "content": {
+            "written": true,
+            "mdPath": "/workspace/nightsweep/runs/morning-report.md",
+            "htmlPath": "/workspace/nightsweep/runs/morning-report.html"
+          },
+          "metadata": {
+            "durationMs": 0
+          }
+        },
+        "final": "During shift-1798034883630, the overnight crew successfully scanned and resolved the ledger duplicate issue using Tirion. The quality gate verified the fix successfully through test execution, though the Sonar analysis was intentionally skipped. No crashes were encountered, leaving the system in a stable state for the morning team."
+      },
+      "steps": [
+        {
+          "nodeId": "input",
+          "kind": "input",
+          "status": "succeeded",
+          "superstep": 0,
+          "startedAt": "2026-12-23T14:08:03.643Z",
+          "endedAt": "2026-12-23T14:08:03.646Z",
+          "input": {
+            "shiftId": "shift-1798034883630",
+            "crashRecovered": false
+          },
+          "output": {
+            "shiftId": "shift-1798034883630",
+            "crashRecovered": false
+          }
+        },
+        {
+          "nodeId": "scan_codebase",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 1,
+          "startedAt": "2026-12-23T14:08:03.647Z",
+          "endedAt": "2026-12-23T14:08:03.663Z",
+          "input": {
+            "shiftId": "shift-1798034883630",
+            "crashRecovered": false
+          },
+          "output": {
+            "id": "tool_call_bfbc652d-b479-4cb6-bb93-ab9e95794595",
+            "name": "scan_codebase",
+            "ok": true,
+            "content": {
+              "scannedFiles": [
+                "sample-app/src/invoice.js",
+                "sample-app/src/ledger.js",
+                "sample-app/src/validator.js",
+                "sample-app/test/sample-app.test.mjs"
+              ],
+              "findings": [
+                {
+                  "choreId": "chore-ledger-duplicate",
+                  "title": "Add ledger duplicate ID prevention check",
+                  "targetFile": "sample-app/src/ledger.js",
+                  "instructions": "Ensure ledger.addEntry throws or rejects duplicate entry IDs."
+                },
+                {
+                  "choreId": "chore-invoice-zero-tax",
+                  "title": "Add comprehensive zero tax and edge-case tests",
+                  "targetFile": "sample-app/test/sample-app.test.mjs",
+                  "instructions": "Add test cases for calculateInvoiceSummary with zero tax, negative tax validation, and boundary discounts."
+                },
+                {
+                  "choreId": "chore-validator-payload",
+                  "title": "Validate malformed payloads and empty items in validator",
+                  "targetFile": "sample-app/test/sample-app.test.mjs",
+                  "instructions": "Add unit tests for validateInvoicePayload with null, missing email, and invalid item quantities."
+                },
+                {
+                  "choreId": "chore-invoice-empty-items",
+                  "title": "Add test cases for empty invoice items array",
+                  "targetFile": "sample-app/test/sample-app.test.mjs",
+                  "instructions": "Add unit tests verifying calculateInvoiceSummary throws on empty items array or invalid item structures."
+                },
+                {
+                  "choreId": "chore-validator-email-formats",
+                  "title": "Add comprehensive email format edge cases in validator",
+                  "targetFile": "sample-app/test/sample-app.test.mjs",
+                  "instructions": "Add unit tests for isValidEmail with various malformed formats (missing @, missing domain, spaces)."
+                },
+                {
+                  "choreId": "chore-currency-formatting",
+                  "title": "Add currency formatting edge-case tests",
+                  "targetFile": "sample-app/test/sample-app.test.mjs",
+                  "instructions": "Add unit tests for formatCurrency with invalid currencies or negative amounts."
+                },
+                {
+                  "choreId": "chore-code-smell-audit",
+                  "title": "Audit and ensure zero code smells in sample-app",
+                  "targetFile": "sample-app/src/invoice.js",
+                  "instructions": "Verify no console.logs, dead code, or unhandled exceptions exist across sample-app source files."
+                }
+              ],
+              "pendingCount": 7,
+              "nextChoreId": "chore-ledger-duplicate",
+              "nextChoreTitle": "Add ledger duplicate ID prevention check",
+              "nextChoreTargetFile": "sample-app/src/ledger.js",
+              "nextChoreInstructions": "Ensure ledger.addEntry throws or rejects duplicate entry IDs."
+            },
+            "metadata": {
+              "durationMs": 14
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_bfbc652d-b479-4cb6-bb93-ab9e95794595",
+            "name": "scan_codebase",
+            "ok": true,
+            "content": {
+              "scannedFiles": [
+                "sample-app/src/invoice.js",
+                "sample-app/src/ledger.js",
+                "sample-app/src/validator.js",
+                "sample-app/test/sample-app.test.mjs"
+              ],
+              "findings": [
+                {
+                  "choreId": "chore-ledger-duplicate",
+                  "title": "Add ledger duplicate ID prevention check",
+                  "targetFile": "sample-app/src/ledger.js",
+                  "instructions": "Ensure ledger.addEntry throws or rejects duplicate entry IDs."
+                },
+                {
+                  "choreId": "chore-invoice-zero-tax",
+                  "title": "Add comprehensive zero tax and edge-case tests",
+                  "targetFile": "sample-app/test/sample-app.test.mjs",
+                  "instructions": "Add test cases for calculateInvoiceSummary with zero tax, negative tax validation, and boundary discounts."
+                },
+                {
+                  "choreId": "chore-validator-payload",
+                  "title": "Validate malformed payloads and empty items in validator",
+                  "targetFile": "sample-app/test/sample-app.test.mjs",
+                  "instructions": "Add unit tests for validateInvoicePayload with null, missing email, and invalid item quantities."
+                },
+                {
+                  "choreId": "chore-invoice-empty-items",
+                  "title": "Add test cases for empty invoice items array",
+                  "targetFile": "sample-app/test/sample-app.test.mjs",
+                  "instructions": "Add unit tests verifying calculateInvoiceSummary throws on empty items array or invalid item structures."
+                },
+                {
+                  "choreId": "chore-validator-email-formats",
+                  "title": "Add comprehensive email format edge cases in validator",
+                  "targetFile": "sample-app/test/sample-app.test.mjs",
+                  "instructions": "Add unit tests for isValidEmail with various malformed formats (missing @, missing domain, spaces)."
+                },
+                {
+                  "choreId": "chore-currency-formatting",
+                  "title": "Add currency formatting edge-case tests",
+                  "targetFile": "sample-app/test/sample-app.test.mjs",
+                  "instructions": "Add unit tests for formatCurrency with invalid currencies or negative amounts."
+                },
+                {
+                  "choreId": "chore-code-smell-audit",
+                  "title": "Audit and ensure zero code smells in sample-app",
+                  "targetFile": "sample-app/src/invoice.js",
+                  "instructions": "Verify no console.logs, dead code, or unhandled exceptions exist across sample-app source files."
+                }
+              ],
+              "pendingCount": 7,
+              "nextChoreId": "chore-ledger-duplicate",
+              "nextChoreTitle": "Add ledger duplicate ID prevention check",
+              "nextChoreTargetFile": "sample-app/src/ledger.js",
+              "nextChoreInstructions": "Ensure ledger.addEntry throws or rejects duplicate entry IDs."
+            },
+            "metadata": {
+              "durationMs": 14
+            }
+          }
+        },
+        {
+          "nodeId": "scout_triage",
+          "kind": "agent",
+          "status": "succeeded",
+          "superstep": 2,
+          "startedAt": "2026-12-23T14:08:03.664Z",
+          "endedAt": "2026-12-23T14:08:04.450Z",
+          "input": "Triage 7 findings across [\"sample-app/src/invoice.js\",\"sample-app/src/ledger.js\",\"sample-app/src/validator.js\",\"sample-app/test/sample-app.test.mjs\"] files. Selected chore: chore-ledger-duplicate (Add ledger duplicate ID prevention check) in sample-app/src/ledger.js.",
+          "output": {
+            "id": "run_e0aea2bd-f916-483b-9588-79cd7d033b77",
+            "agentId": "scout-agent",
+            "sessionId": "session_e3281e0a-2dc6-48f8-9faa-eeee406c168d",
+            "traceId": "trace_48ab007b-53d0-45a5-acb1-55414998287c",
+            "content": "Implement a unique ID validation check within `sample-app/src/ledger.js` to reject duplicate transaction entries. Then, update the corresponding test suite in `sample-app/test/sample-app.test.mjs` to verify duplicate prevention logic.",
+            "toolResults": [],
+            "learningItems": 0,
+            "memoriesWritten": 0
+          },
+          "runtimeRunId": "run_e0aea2bd-f916-483b-9588-79cd7d033b77",
+          "runtimeTraceId": "trace_48ab007b-53d0-45a5-acb1-55414998287c"
+        },
+        {
+          "nodeId": "run_tirion_fix",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 3,
+          "startedAt": "2026-12-23T14:08:04.451Z",
+          "endedAt": "2026-12-23T14:08:19.731Z",
+          "input": {
+            "id": "run_e0aea2bd-f916-483b-9588-79cd7d033b77",
+            "agentId": "scout-agent",
+            "sessionId": "session_e3281e0a-2dc6-48f8-9faa-eeee406c168d",
+            "traceId": "trace_48ab007b-53d0-45a5-acb1-55414998287c",
+            "content": "Implement a unique ID validation check within `sample-app/src/ledger.js` to reject duplicate transaction entries. Then, update the corresponding test suite in `sample-app/test/sample-app.test.mjs` to verify duplicate prevention logic.",
+            "toolResults": [],
+            "learningItems": 0,
+            "memoriesWritten": 0
+          },
+          "output": {
+            "id": "tool_call_f9d72b02-c947-4ef7-84b1-ca336e0d40a3",
+            "name": "run_tirion_fix",
+            "ok": true,
+            "content": {
+              "choreId": "chore-ledger-duplicate",
+              "applied": true,
+              "sessionId": "sess_07c9cf823e5865be",
+              "exitCode": 0,
+              "summary": ", sample-app/test/sample-app.test.mjs\ntool: shell, npm test\ntool: apply_patch, sample-app/test/sample-app.test.mjs\ntool: shell, npm test\ntool: shell, git status --short\ntool: shell, git add sample-app/src/ledger.js sample-app/test/sample-app.test.mjs && git commit -m \"Fix chore-ledger-duplicate: Add ledger duplicate ID prevention check\" && git status --short\ntirion: completed in 14s, 9 tool calls, 2 files, gemini-2.5-flash, 98,018 input and 456 output tokens, $0.01, session sess_07c9cf823e5865be"
+            },
+            "metadata": {
+              "durationMs": 15279
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_f9d72b02-c947-4ef7-84b1-ca336e0d40a3",
+            "name": "run_tirion_fix",
+            "ok": true,
+            "content": {
+              "choreId": "chore-ledger-duplicate",
+              "applied": true,
+              "sessionId": "sess_07c9cf823e5865be",
+              "exitCode": 0,
+              "summary": ", sample-app/test/sample-app.test.mjs\ntool: shell, npm test\ntool: apply_patch, sample-app/test/sample-app.test.mjs\ntool: shell, npm test\ntool: shell, git status --short\ntool: shell, git add sample-app/src/ledger.js sample-app/test/sample-app.test.mjs && git commit -m \"Fix chore-ledger-duplicate: Add ledger duplicate ID prevention check\" && git status --short\ntirion: completed in 14s, 9 tool calls, 2 files, gemini-2.5-flash, 98,018 input and 456 output tokens, $0.01, session sess_07c9cf823e5865be"
+            },
+            "metadata": {
+              "durationMs": 15279
+            }
+          }
+        },
+        {
+          "nodeId": "verify_quality_gate",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 4,
+          "startedAt": "2026-12-23T14:08:19.731Z",
+          "endedAt": "2026-12-23T14:08:19.837Z",
+          "input": {
+            "id": "tool_call_f9d72b02-c947-4ef7-84b1-ca336e0d40a3",
+            "name": "run_tirion_fix",
+            "ok": true,
+            "content": {
+              "choreId": "chore-ledger-duplicate",
+              "applied": true,
+              "sessionId": "sess_07c9cf823e5865be",
+              "exitCode": 0,
+              "summary": ", sample-app/test/sample-app.test.mjs\ntool: shell, npm test\ntool: apply_patch, sample-app/test/sample-app.test.mjs\ntool: shell, npm test\ntool: shell, git status --short\ntool: shell, git add sample-app/src/ledger.js sample-app/test/sample-app.test.mjs && git commit -m \"Fix chore-ledger-duplicate: Add ledger duplicate ID prevention check\" && git status --short\ntirion: completed in 14s, 9 tool calls, 2 files, gemini-2.5-flash, 98,018 input and 456 output tokens, $0.01, session sess_07c9cf823e5865be"
+            },
+            "metadata": {
+              "durationMs": 15279
+            }
+          },
+          "output": {
+            "id": "tool_call_667a54cb-75af-47cb-93fe-4fb2d521e461",
+            "name": "verify_quality_gate",
+            "ok": true,
+            "content": {
+              "passed": true,
+              "testsPassed": true,
+              "hygienePassed": true,
+              "sonarStatus": "SKIPPED",
+              "details": "✔ Invoice calculations and formatting (13.786429ms)\n✔ Ledger core functionality (1.116633ms)\n✔ Validator core functionality (0.39747ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 68.025072"
+            },
+            "metadata": {
+              "durationMs": 105
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_667a54cb-75af-47cb-93fe-4fb2d521e461",
+            "name": "verify_quality_gate",
+            "ok": true,
+            "content": {
+              "passed": true,
+              "testsPassed": true,
+              "hygienePassed": true,
+              "sonarStatus": "SKIPPED",
+              "details": "✔ Invoice calculations and formatting (13.786429ms)\n✔ Ledger core functionality (1.116633ms)\n✔ Validator core functionality (0.39747ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 68.025072"
+            },
+            "metadata": {
+              "durationMs": 105
+            }
+          }
+        },
+        {
+          "nodeId": "morning_briefing",
+          "kind": "agent",
+          "status": "succeeded",
+          "superstep": 5,
+          "startedAt": "2026-12-23T14:08:19.838Z",
+          "endedAt": "2026-12-23T14:08:20.639Z",
+          "input": "Write an honest 3-sentence morning handover for shift shift-1798034883630. Chore: chore-ledger-duplicate (applied=true). Quality gate passed=true (tests=true, sonar=SKIPPED). Crash recovered=false.",
+          "output": {
+            "id": "run_56a74216-be1f-47d2-b96c-78719fd3fffb",
+            "agentId": "briefing-agent",
+            "sessionId": "session_01f765e6-e33d-4cc8-8c7c-d4fcd9bafddd",
+            "traceId": "trace_ba3e33cf-1809-4c02-a05c-c0d209792bff",
+            "content": "During shift-1798034883630, the overnight crew successfully scanned and resolved the ledger duplicate issue using Tirion. The quality gate verified the fix successfully through test execution, though the Sonar analysis was intentionally skipped. No crashes were encountered, leaving the system in a stable state for the morning team.",
+            "toolResults": [],
+            "learningItems": 0,
+            "memoriesWritten": 0
+          },
+          "runtimeRunId": "run_56a74216-be1f-47d2-b96c-78719fd3fffb",
+          "runtimeTraceId": "trace_ba3e33cf-1809-4c02-a05c-c0d209792bff"
+        },
+        {
+          "nodeId": "write_morning_report",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 6,
+          "startedAt": "2026-12-23T14:08:20.640Z",
+          "endedAt": "2026-12-23T14:08:20.641Z",
+          "input": {
+            "id": "run_56a74216-be1f-47d2-b96c-78719fd3fffb",
+            "agentId": "briefing-agent",
+            "sessionId": "session_01f765e6-e33d-4cc8-8c7c-d4fcd9bafddd",
+            "traceId": "trace_ba3e33cf-1809-4c02-a05c-c0d209792bff",
+            "content": "During shift-1798034883630, the overnight crew successfully scanned and resolved the ledger duplicate issue using Tirion. The quality gate verified the fix successfully through test execution, though the Sonar analysis was intentionally skipped. No crashes were encountered, leaving the system in a stable state for the morning team.",
+            "toolResults": [],
+            "learningItems": 0,
+            "memoriesWritten": 0
+          },
+          "output": {
+            "id": "tool_call_692eb7cf-23fa-4774-bfc2-6fff7b54812a",
+            "name": "write_morning_report",
+            "ok": true,
+            "content": {
+              "written": true,
+              "mdPath": "/workspace/nightsweep/runs/morning-report.md",
+              "htmlPath": "/workspace/nightsweep/runs/morning-report.html"
+            },
+            "metadata": {
+              "durationMs": 0
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_692eb7cf-23fa-4774-bfc2-6fff7b54812a",
+            "name": "write_morning_report",
+            "ok": true,
+            "content": {
+              "written": true,
+              "mdPath": "/workspace/nightsweep/runs/morning-report.md",
+              "htmlPath": "/workspace/nightsweep/runs/morning-report.html"
+            },
+            "metadata": {
+              "durationMs": 0
+            }
+          }
+        },
+        {
+          "nodeId": "final",
+          "kind": "output",
+          "status": "succeeded",
+          "superstep": 7,
+          "startedAt": "2026-12-23T14:08:20.642Z",
+          "endedAt": "2026-12-23T14:08:20.643Z",
+          "input": "During shift-1798034883630, the overnight crew successfully scanned and resolved the ledger duplicate issue using Tirion. The quality gate verified the fix successfully through test execution, though the Sonar analysis was intentionally skipped. No crashes were encountered, leaving the system in a stable state for the morning team.",
+          "output": "During shift-1798034883630, the overnight crew successfully scanned and resolved the ledger duplicate issue using Tirion. The quality gate verified the fix successfully through test execution, though the Sonar analysis was intentionally skipped. No crashes were encountered, leaving the system in a stable state for the morning team."
+        }
+      ]
+    },
+    "graphFingerprint": "09bac55238c6c00ce143aee8d3ed4177eb478bbc92cd8d5b116da31057f5d561"
+  }
+}

@@ -1,4 +1,4 @@
-import { runShift, resumeShift, readSavedCheckpoint, checkpointFilePath } from "./shift.mjs";
+import { runShift, resumeShift, readSavedCheckpoint, checkpointFilePath, appendShiftLog } from "./shift.mjs";
 import { join } from "node:path";
 import { existsSync, readFileSync } from "node:fs";
 
@@ -60,6 +60,9 @@ async function main() {
   } else if (command === "daemon") {
     const intervalMinutes = parseIntervalMinutes();
     console.log(`Starting NightSweep unattended daemon (interval: ${intervalMinutes} minutes)...`);
+    const noteIdx = args.indexOf("--note");
+    const note = noteIdx !== -1 && args[noteIdx + 1] ? args[noteIdx + 1] : "daemon started";
+    appendShiftLog(runsDir, "info", "system", `${note} (pid ${process.pid}, interval ${intervalMinutes} min)`, { pid: process.pid });
 
     let running = true;
     const shutdown = () => {

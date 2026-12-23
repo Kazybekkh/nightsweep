@@ -5,6 +5,8 @@ import { resumeShift, runShift } from './shift.mjs';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
+const LIVE = process.argv.includes('--live');
+const MODE = LIVE ? 'live' : 'dry-run';
 
 async function runPullThePlugDemo() {
   const args = process.argv.slice(2);
@@ -17,7 +19,8 @@ async function runPullThePlugDemo() {
       await runShift({
         runsDir: childRunsDir,
         mode: 'dry-run',
-        hangOnStep: 'run_tirion_fix'
+        hangOnStep: 'run_tirion_fix',
+        mode: MODE
       });
     } catch (err) {
       console.error('[Child Process] Error:', err);
@@ -25,9 +28,11 @@ async function runPullThePlugDemo() {
     return;
   }
 
-  console.log('=== Starting Real SIGKILL Pull-the-Plug Crash-and-Resume Demo ===');
+  console.log('=== Starting Real SIGKILL Pull-the-Plug Crash-and-Resume Demo (' + MODE + ' mode) ===');
+  if (LIVE) console.log('Live mode: after the resume, the interrupted run_tirion_fix step hands the chore to the real Tirion CLI.');
+  else console.log('Dry-run mode: the Tirion step is simulated.');
   const repoRoot = process.cwd();
-  const demoDir = join(repoRoot, 'runs', 'pull-the-plug-demo');
+  const demoDir = join(repoRoot, 'runs', LIVE ? 'pull-the-plug-live' : 'pull-the-plug-demo');
 
   // Clean demoDir
   const { rmSync } = await import('node:fs');
@@ -36,11 +41,12 @@ async function runPullThePlugDemo() {
   } catch (err) {}
   mkdirSync(demoDir, { recursive: true });
 
-  console.log('Step 1: Spawning child process in dry-run mode with hangOnStep=run_tirion_fix...');
+  console.log('Step 1: Spawning child process in ' + MODE + ' mode with hangOnStep=run_tirion_fix...');
   const child = spawn(process.execPath, [
     __filename,
     '--child',
-    demoDir
+    demoDir,
+    ...(LIVE ? ['--live'] : [])
   ], {
     stdio: ['inherit', 'inherit', 'inherit', 'ipc']
   });
@@ -68,7 +74,7 @@ async function runPullThePlugDemo() {
     console.warn('Warning: run_tirion_fix effect not detected in time, proceeding to SIGKILL test anyway.');
   }
 
-  console.log('Step 3: Pulling the plug! Sending SIGKILL to child process...');
+  console.log('Step 3: Pulling the plug! Sending SIGKILL to child process mid-job (run_tirion_fix)...');
   child.kill('SIGKILL');
 
   // Wait for child exit
@@ -79,14 +85,24 @@ async function runPullThePlugDemo() {
     throw new Error('Checkpoint file was not saved before SIGKILL!');
   }
   console.log('Checkpoint successfully found at:', checkpointPath);
+  try {
+    const savedCp = JSON.parse(readFileSync(checkpointPath, 'utf8')).checkpoint;
+    console.log('Saved checkpoint: superstep ' + savedCp.superstep + ', completed [' + (savedCp.completedNodeIds || []).join(', ') + '], next [' + (savedCp.nextNodeIds || []).join(', ') + ']');
+  } catch (e) {}
 
   console.log('Step 5: Resuming shift via resumeShift()...');
   const resumeResult = await resumeShift({
     repoRoot,
     runsDir: demoDir,
-    mode: 'dry-run'
+    mode: MODE
   });
-  console.log('Resumed shift result:', resumeResult);
+  console.log('Resumed shift result: status=' + resumeResult.status + ', resumedFromSuperstep=' + resumeResult.resumedFromSuperstep + ', chore=' + resumeResult.fixedChoreId + ', localChecksPassed=' + resumeResult.gatePassed + ', crashRecovered=' + resumeResult.crashRecovered);
+  console.log('Steps executed after the resume:');
+  for (const s of resumeResult.steps || []) {
+    if (s.superstep > resumeResult.resumedFromSuperstep || s.nodeId === 'run_tirion_fix') {
+      console.log('  superstep ' + s.superstep + '  ' + s.nodeId + '  ' + s.status);
+    }
+  }
 
   console.log('Step 6: Verifying scan_codebase ran ONLY ONCE (effects count check)...');
   const effectsContent = readFileSync(effectsPath, 'utf8');
@@ -98,7 +114,15 @@ async function runPullThePlugDemo() {
     throw new Error(`Expected scan_codebase to execute exactly 1 time, but found ${scanEffects.length} times!`);
   }
 
-  console.log('=== Pull-the-Plug Crash-and-Resume Test PASSED Successfully ===');
+  console.log('Effect timeline (UTC):');
+  for (const l of readFileSync(effectsPath, 'utf8').split('\n').filter(Boolean)) {
+    const e = JSON.parse(l);
+    console.log('  ' + e.timestamp + '  ' + e.tool + (e.output && e.output.hung ? '  (started, then hung until SIGKILL)' : '') + (e.output && e.output.sessionId ? '  tirion session ' + e.output.sessionId : '') + (e.tool === 'verify_quality_gate' && e.output ? '  sonar=' + e.output.sonarStatus + '  ' + (e.output.mergeDecision || '') : ''));
+  }
+  if (resumeResult.status !== 'succeeded') {
+    throw new Error('Resumed shift did not succeed: ' + resumeResult.status);
+  }
+  console.log('=== Pull-the-Plug Crash-and-Resume Test PASSED Successfully (' + MODE + ' mode) ===');
 }
 
 runPullThePlugDemo().catch(err => {

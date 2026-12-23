@@ -71,12 +71,18 @@ export function createShiftWorkflow(provider) {
           instructions: "{{nodes.scan_codebase.content.nextChoreInstructions}}"
         }
       }),
-      toolStep("verify_quality_gate", "verify_quality_gate", { arguments: {} }),
+      toolStep("verify_quality_gate", "verify_quality_gate", {
+        arguments: {
+          choreId: "{{nodes.run_tirion_fix.content.choreId}}",
+          branch: "{{nodes.run_tirion_fix.content.branch}}",
+          applied: "{{nodes.run_tirion_fix.content.applied}}"
+        }
+      }),
       agentStep("morning_briefing", briefingSpec(provider), {
         input:
           "Write an honest 3-sentence morning handover for shift {{input.shiftId}}. " +
           "Chore: {{nodes.run_tirion_fix.content.choreId}} (applied={{nodes.run_tirion_fix.content.applied}}). " +
-          "Quality gate passed={{nodes.verify_quality_gate.content.passed}} (tests={{nodes.verify_quality_gate.content.testsPassed}}, sonar={{nodes.verify_quality_gate.content.sonarStatus}}). " +
+          "Local checks passed={{nodes.verify_quality_gate.content.passed}} (tests={{nodes.verify_quality_gate.content.testsPassed}}). SonarQube Cloud status={{nodes.verify_quality_gate.content.sonarStatus}}. Merge decision: {{nodes.verify_quality_gate.content.mergeDecision}}. Be honest: if SonarQube Cloud is NOT_CONNECTED, say it was not checked. " +
           "Crash recovered={{input.crashRecovered}}."
       }),
       toolStep("write_morning_report", "write_morning_report", {
@@ -86,7 +92,9 @@ export function createShiftWorkflow(provider) {
           findingsCount: "{{nodes.scan_codebase.content.pendingCount}}",
           fixedChoreId: "{{nodes.run_tirion_fix.content.choreId}}",
           gatePassed: "{{nodes.verify_quality_gate.content.passed}}",
-          crashRecovered: "{{input.crashRecovered}}"
+          crashRecovered: "{{input.crashRecovered}}",
+          sonarStatus: "{{nodes.verify_quality_gate.content.sonarStatus}}",
+          mergeDecision: "{{nodes.verify_quality_gate.content.mergeDecision}}"
         }
       }),
       outputStep("final", { inputFrom: "nodes.morning_briefing.content" })
@@ -201,7 +209,7 @@ export async function runShift({
     runsDir,
     gate.passed ? "info" : "warn",
     "gatekeeper",
-    `Shift ${shiftId} finished: status=${result.status}, chore=${fix.choreId || "none"}, applied=${Boolean(fix.applied)}, gatePassed=${Boolean(gate.passed)}`,
+    `Shift ${shiftId} finished: status=${result.status}, chore=${fix.choreId || "none"}, applied=${Boolean(fix.applied)}, gatePassed=${Boolean(gate.passed)}, sonar=${gate.sonarStatus || "NOT_CONNECTED"}, merged=${Boolean(gate.merged)}, decision=${gate.mergeDecision || "n/a"}`,
     { shiftId, status: result.status, choreId: fix.choreId || "none", gatePassed: Boolean(gate.passed) }
   );
 
@@ -253,7 +261,7 @@ export async function resumeShift({
     runsDir,
     "info",
     "orchestrator",
-    `Resumed shift ${shiftId} completed: status=${result.status}, chore=${fix.choreId || "none"}, gatePassed=${Boolean(gate.passed)}`,
+    `Resumed shift ${shiftId} completed: status=${result.status}, chore=${fix.choreId || "none"}, gatePassed=${Boolean(gate.passed)}, sonar=${gate.sonarStatus || "NOT_CONNECTED"}, merged=${Boolean(gate.merged)}, decision=${gate.mergeDecision || "n/a"}`,
     { shiftId, status: result.status, choreId: fix.choreId || "none", gatePassed: Boolean(gate.passed) }
   );
 

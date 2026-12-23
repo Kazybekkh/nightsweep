@@ -1,7 +1,29 @@
 import { tool } from '@future-agi/omega-core';
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { readdirSync, rmSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
+
+function sonarLabel(status) {
+  if (!status || status === 'NOT_CONNECTED') return 'not connected (not checked, not claimed as passed)';
+  if (status === 'OK') return 'OK';
+  return status;
+}
+
+function git(cwd, args) {
+  return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+}
+
+function listSourceFiles(dir) {
+  if (!existsSync(dir)) return [];
+  const out = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...listSourceFiles(p));
+    else if (/\.(m|c)?js$/.test(entry.name)) out.push(p);
+  }
+  return out;
+}
 
 function appendEffect(runsDir, toolName, input, output) {
   try {
@@ -36,50 +58,11 @@ export function createNightSweepTools({
         'sample-app/test/sample-app.test.mjs'
       ];
 
-      const richFindings = [
-        {
-          choreId: 'chore-ledger-duplicate',
-          title: 'Add ledger duplicate ID prevention check',
-          targetFile: 'sample-app/src/ledger.js',
-          instructions: 'Ensure ledger.addEntry throws or rejects duplicate entry IDs.'
-        },
-        {
-          choreId: 'chore-invoice-zero-tax',
-          title: 'Add comprehensive zero tax and edge-case tests',
-          targetFile: 'sample-app/test/sample-app.test.mjs',
-          instructions: 'Add test cases for calculateInvoiceSummary with zero tax, negative tax validation, and boundary discounts.'
-        },
-        {
-          choreId: 'chore-validator-payload',
-          title: 'Validate malformed payloads and empty items in validator',
-          targetFile: 'sample-app/test/sample-app.test.mjs',
-          instructions: 'Add unit tests for validateInvoicePayload with null, missing email, and invalid item quantities.'
-        },
-        {
-          choreId: 'chore-invoice-empty-items',
-          title: 'Add test cases for empty invoice items array',
-          targetFile: 'sample-app/test/sample-app.test.mjs',
-          instructions: 'Add unit tests verifying calculateInvoiceSummary throws on empty items array or invalid item structures.'
-        },
-        {
-          choreId: 'chore-validator-email-formats',
-          title: 'Add comprehensive email format edge cases in validator',
-          targetFile: 'sample-app/test/sample-app.test.mjs',
-          instructions: 'Add unit tests for isValidEmail with various malformed formats (missing @, missing domain, spaces).'
-        },
-        {
-          choreId: 'chore-currency-formatting',
-          title: 'Add currency formatting edge-case tests',
-          targetFile: 'sample-app/test/sample-app.test.mjs',
-          instructions: 'Add unit tests for formatCurrency with invalid currencies or negative amounts.'
-        },
-        {
-          choreId: 'chore-code-smell-audit',
-          title: 'Audit and ensure zero code smells in sample-app',
-          targetFile: 'sample-app/src/invoice.js',
-          instructions: 'Verify no console.logs, dead code, or unhandled exceptions exist across sample-app source files.'
-        }
-      ];
+      let richFindings = [];
+      const queuePath = join(repoRoot, 'chores', 'queue.json');
+      if (existsSync(queuePath)) {
+        richFindings = JSON.parse(readFileSync(queuePath, 'utf8'));
+      }
 
       const pendingFindings = [];
       for (const f of richFindings) {
@@ -113,28 +96,27 @@ export function createNightSweepTools({
 
   const runTirionFixTool = tool({
     name: 'run_tirion_fix',
-    description: 'Applies code hygiene or test fix using Tirion CLI or simulation.',
+    description: 'Hands one chore to Tirion on a review branch. The change is merged into main only if the gate allows it.',
     async execute({ choreId, title, targetFile, instructions }) {
+      const input = { choreId, title, targetFile, instructions };
       if (choreId === 'none' || !choreId) {
         const result = {
           choreId: 'none',
           applied: false,
           sessionId: null,
           exitCode: 0,
+          branch: null,
           summary: 'No pending chores to fix'
         };
-        appendEffect(runsDir, 'run_tirion_fix', { choreId, title, targetFile, instructions }, result);
+        appendEffect(runsDir, 'run_tirion_fix', input, result);
         return result;
       }
 
       if (hangOnStep === 'run_tirion_fix') {
-        const hangInput = { choreId, title, targetFile, instructions };
-        appendEffect(runsDir, 'run_tirion_fix', hangInput, { hung: true });
-        
+        appendEffect(runsDir, 'run_tirion_fix', input, { hung: true, mode });
         await new Promise(() => setInterval(() => {}, 1000));
       }
 
-      const input = { choreId, title, targetFile, instructions };
       if (mode === 'dry-run') {
         if (memory) {
           await memory.recordCompletedChore(choreId, title);
@@ -144,58 +126,87 @@ export function createNightSweepTools({
           applied: true,
           sessionId: 'dry-run-session-' + Date.now(),
           exitCode: 0,
-          summary: `[Dry-Run] Successfully completed fix for ${title} on ${targetFile}`
+          branch: null,
+          summary: '[Dry-Run] Simulated fix for ' + title + ' on ' + targetFile
         };
         appendEffect(runsDir, 'run_tirion_fix', input, result);
         return result;
       }
 
-      // Live mode: spawn tirion CLI
-      const tirionBin = process.env.TIRION_BIN || join(process.env.HOME || '/root', '.local', 'bin', 'tirion');
-      const prompt = `Fix chore ${choreId}: ${title}. Target file: ${targetFile}. Instructions: ${instructions}`;
-      
-      let sessionId = 'live-session-' + Date.now();
-      let exitCode = 0;
+      // Live mode. Work happens on a local review branch so main is only
+      // changed by an explicit merge after the gate check.
+      const branch = 'nightsweep/review';
+      let sessionId = null;
+      let exitCode = 1;
+      let applied = false;
       let summary = '';
-      let applied = true;
+      let changedFiles = [];
+      let baseCommit = null;
 
       try {
-        const args = [
+        const dirty = git(repoRoot, ['status', '--porcelain', '--', 'sample-app', 'chores']).trim();
+        if (dirty) {
+          throw new Error('sample-app has uncommitted changes before the chore started; refusing to mix them in: ' + dirty.replace(/\n/g, '; '));
+        }
+        const current = git(repoRoot, ['rev-parse', '--abbrev-ref', 'HEAD']).trim();
+        if (current !== 'main') git(repoRoot, ['checkout', '-q', 'main']);
+        baseCommit = git(repoRoot, ['rev-parse', 'HEAD']).trim();
+        const hasReview = git(repoRoot, ['branch', '--list', branch]).trim() !== '';
+        if (hasReview) git(repoRoot, ['checkout', '-q', branch]);
+        else git(repoRoot, ['checkout', '-q', '-b', branch, 'main']);
+
+        const tirionBin = process.env.TIRION_BIN || join(process.env.HOME || '/root', '.local', 'bin', 'tirion');
+        const prompt = 'Fix chore ' + choreId + ': ' + title + '. Target file: ' + targetFile + '. Instructions: ' + instructions +
+          ' Only change files inside sample-app/. Run node --test sample-app/test/sample-app.test.mjs at the end and make sure it passes. Do not run git commit. Do not use em dashes.';
+        const res = spawnSync(tirionBin, [
           '--build-provider-profile', 'google',
           '--build-base-model', tirionModel,
           '--prompt', prompt
-        ];
-
-        const res = spawnSync(tirionBin, args, {
+        ], {
           cwd: repoRoot,
-          timeout: 90000,
+          timeout: 240000,
           encoding: 'utf8',
           env: process.env
         });
-
-        exitCode = res.status !== null ? res.status : (res.error ? 1 : 0);
+        exitCode = res.status !== null ? res.status : 1;
         const combined = ((res.stdout || '') + '\n' + (res.stderr || '')).trim();
         const sessMatch = combined.match(/sess_[a-zA-Z0-9]+/);
         if (sessMatch) sessionId = sessMatch[0];
-        applied = exitCode === 0 && !res.error;
-        summary = combined.slice(-500) || `Completed fix for ${title}`;
-        if (applied && memory) {
+        summary = combined.slice(-600) || ('Tirion finished ' + choreId);
+
+        const changed = git(repoRoot, ['status', '--porcelain', '--', 'sample-app']).split('\n').filter(Boolean);
+        changedFiles = changed.map((l) => l.slice(3).trim());
+        const outside = git(repoRoot, ['status', '--porcelain']).split('\n').filter(Boolean)
+          .map((l) => l.slice(3).trim())
+          .filter((f) => !f.startsWith('sample-app/') && !f.startsWith('runs/') && f !== 'node_modules');
+
+        if (exitCode === 0 && changedFiles.length > 0 && outside.length === 0) {
+          git(repoRoot, ['add', '--', 'sample-app']);
+          git(repoRoot, ['commit', '-q', '-m', 'NightSweep: ' + choreId + ' (' + title + ') via Tirion ' + (sessionId || '')]);
+          applied = true;
+        } else if (outside.length > 0) {
+          summary = 'Tirion changed files outside sample-app/: ' + outside.join(', ') + '. Change discarded. ' + summary;
+          // Discard only the sample-app changes from this chore; never touch other files.
+          git(repoRoot, ['checkout', '-q', '--', 'sample-app']);
+        } else if (changedFiles.length === 0) {
+          summary = 'Tirion made no changes to sample-app/. ' + summary;
+        }
+        if (memory && applied) {
+          // Recorded as attempted so the daemon moves on; the merge decision is recorded separately.
           await memory.recordCompletedChore(choreId, title);
+        } else if (memory) {
+          await memory.recordCompletedChore(choreId, 'attempted, not applied: ' + title);
         }
       } catch (err) {
         exitCode = 1;
         applied = false;
-        summary = `Tirion CLI error for ${choreId}: ${err.message}`;
+        summary = 'Tirion step error for ' + choreId + ': ' + err.message;
+        try { git(repoRoot, ['checkout', '-q', '--', 'sample-app']); } catch (e) {}
       }
 
-      const result = {
-        choreId,
-        applied,
-        sessionId,
-        exitCode,
-        summary
-      };
+      try { git(repoRoot, ['checkout', '-q', 'main']); } catch (e) {}
 
+      const result = { choreId, applied, sessionId, exitCode, branch, baseCommit, changedFiles, summary };
       appendEffect(runsDir, 'run_tirion_fix', input, result);
       return result;
     }
@@ -203,70 +214,113 @@ export function createNightSweepTools({
 
   const verifyQualityGateTool = tool({
     name: 'verify_quality_gate',
-    description: 'Runs tests and SonarQube hygiene checks.',
-    async execute() {
-      let testsPassed = false;
-      let hygienePassed = true;
-      let sonarStatus = 'SKIPPED';
-      let details = '';
+    description: 'Checks the review branch with tests and hygiene rules, queries SonarQube Cloud when connected, and merges into main only when allowed.',
+    async execute({ choreId, branch, applied }) {
+      applied = applied === true || applied === 'true';
+      if (branch === 'null' || branch === '' || branch === 'undefined') branch = null;
+      const input = { choreId, branch, applied };
+      const result = {
+        choreId: choreId || 'none',
+        branch: branch || null,
+        testsPassed: false,
+        hygienePassed: true,
+        localChecksPassed: false,
+        sonarConnected: false,
+        sonarStatus: 'NOT_CONNECTED',
+        sonarPassed: false,
+        merged: false,
+        mergeDecision: 'nothing to merge',
+        passed: false,
+        details: ''
+      };
 
+      if (!branch || !applied || choreId === 'none') {
+        if (mode !== 'dry-run') {
+          result.mergeDecision = 'nothing to merge';
+          result.passed = false;
+          appendEffect(runsDir, 'verify_quality_gate', input, result);
+          return result;
+        }
+      }
+
+      const useBranch = mode !== 'dry-run' && branch && applied;
       try {
+        if (useBranch) git(repoRoot, ['checkout', '-q', branch]);
+
         const testRes = spawnSync(process.execPath, ['--test', 'sample-app/test/sample-app.test.mjs'], {
           cwd: repoRoot,
           encoding: 'utf8',
           timeout: 60000
         });
-        testsPassed = testRes.status === 0;
-        details += testRes.stdout + '\n' + testRes.stderr;
-      } catch (err) {
-        details += `Test execution error: ${err.message}`;
-      }
+        result.testsPassed = testRes.status === 0;
+        const testLines = (testRes.stdout || '').split('\n').filter((l) => /^. (tests|pass|fail) /.test(l));
+        result.details += testLines.join('; ');
 
-      const srcFiles = [
-        join(repoRoot, 'sample-app/src/invoice.js'),
-        join(repoRoot, 'sample-app/src/ledger.js'),
-        join(repoRoot, 'sample-app/src/validator.js')
-      ];
-
-      for (const file of srcFiles) {
-        if (existsSync(file)) {
+        for (const file of listSourceFiles(join(repoRoot, 'sample-app', 'src'))) {
           const content = readFileSync(file, 'utf8');
-          if (/\beval\s*\(/.test(content)) {
-            hygienePassed = false;
-            details += `\nHygiene failure in ${file}: use of eval() detected.`;
+          if (/\beval\s*\(/.test(content) || /^\s*var\s/m.test(content) || /console\.log\(/.test(content) || /\bdebugger\b/.test(content)) {
+            result.hygienePassed = false;
+            result.details += '; hygiene issue in ' + file;
           }
         }
-      }
+        result.localChecksPassed = result.testsPassed && result.hygienePassed;
 
-      if (process.env.SONAR_TOKEN && process.env.SONAR_PROJECT_KEY) {
-        try {
-          const url = `https://sonarcloud.io/api/qualitygates/project_status?projectKey=${process.env.SONAR_PROJECT_KEY}`;
-          const res = await fetch(url, {
-            headers: {
-              'Authorization': `Bearer ${process.env.SONAR_TOKEN}`
+        // SonarQube Cloud. Only a real OK from the API counts as a Sonar pass.
+        const token = process.env.SONAR_TOKEN;
+        const key = process.env.SONAR_PROJECT_KEY;
+        if (token && key) {
+          result.sonarConnected = true;
+          try {
+            const url = 'https://sonarcloud.io/api/qualitygates/project_status?projectKey=' + encodeURIComponent(key) + (branch && useBranch ? '&branch=' + encodeURIComponent(branch) : '');
+            const res = await fetch(url, { headers: { Authorization: 'Bearer ' + token } });
+            if (res.ok) {
+              const data = await res.json();
+              result.sonarStatus = data?.projectStatus?.status || 'UNKNOWN';
+            } else {
+              result.sonarStatus = 'API_ERROR_' + res.status;
             }
-          });
-          if (res.ok) {
-            const data = await res.json();
-            sonarStatus = data?.projectStatus?.status || 'OK';
-          } else {
-            sonarStatus = 'API_ERROR';
+          } catch (err) {
+            result.sonarStatus = 'FETCH_FAILED';
           }
-        } catch (err) {
-          sonarStatus = 'FETCH_FAILED';
         }
+        result.sonarPassed = result.sonarStatus === 'OK';
+
+        if (useBranch) {
+          if (!result.localChecksPassed) {
+            result.mergeDecision = 'not merged: local tests or hygiene checks failed';
+          } else if (result.sonarConnected) {
+            if (result.sonarPassed) {
+              git(repoRoot, ['checkout', '-q', 'main']);
+              git(repoRoot, ['merge', '-q', '--no-ff', '-m', 'Merge ' + branch + ' (SonarQube quality gate OK)', branch]);
+              result.merged = true;
+              result.mergeDecision = 'merged into main: SonarQube Cloud quality gate OK';
+            } else {
+              result.mergeDecision = 'not merged: SonarQube Cloud quality gate is ' + result.sonarStatus;
+            }
+          } else if (process.env.NIGHTSWEEP_ALLOW_MERGE_WITHOUT_SONAR === '1') {
+            git(repoRoot, ['checkout', '-q', 'main']);
+            git(repoRoot, ['merge', '-q', '--no-ff', '-m', 'Merge ' + branch + ' (local checks passed; SonarQube Cloud not connected)', branch]);
+            result.merged = true;
+            result.mergeDecision = 'merged into main on local checks only: SonarQube Cloud not connected';
+          } else {
+            result.mergeDecision = 'held on branch ' + branch + ': SonarQube Cloud not connected, so the change is not merged into main';
+          }
+        } else if (mode === 'dry-run') {
+          result.mergeDecision = 'dry-run: no code change, nothing to merge';
+        }
+
+        // passed means the change is good to keep. With Sonar connected it also needs Sonar OK.
+        result.passed = result.localChecksPassed && (!result.sonarConnected || result.sonarPassed);
+      } catch (err) {
+        result.details += '; gate error: ' + err.message;
+        result.passed = false;
+      } finally {
+        try {
+          if (git(repoRoot, ['rev-parse', '--abbrev-ref', 'HEAD']).trim() !== 'main') git(repoRoot, ['checkout', '-q', 'main']);
+        } catch (e) {}
       }
 
-      const passed = testsPassed && hygienePassed && (sonarStatus === 'OK' || sonarStatus === 'SKIPPED');
-      const result = {
-        passed,
-        testsPassed,
-        hygienePassed,
-        sonarStatus,
-        details: details.trim()
-      };
-
-      appendEffect(runsDir, 'verify_quality_gate', {}, result);
+      appendEffect(runsDir, 'verify_quality_gate', input, result);
       return result;
     }
   });
@@ -274,8 +328,8 @@ export function createNightSweepTools({
   const writeMorningReportTool = tool({
     name: 'write_morning_report',
     description: 'Writes morning report in Markdown and HTML with UTC timestamps.',
-    async execute({ shiftId, summary, findingsCount, fixedChoreId, gatePassed, crashRecovered }) {
-      const input = { shiftId, summary, findingsCount, fixedChoreId, gatePassed, crashRecovered };
+    async execute({ shiftId, summary, findingsCount, fixedChoreId, gatePassed, crashRecovered, sonarStatus, mergeDecision }) {
+      const input = { shiftId, summary, findingsCount, fixedChoreId, gatePassed, crashRecovered, sonarStatus, mergeDecision };
       const nowUtc = new Date().toUTCString();
 
       const mdContent = `# NightSweep Morning Report
@@ -287,12 +341,13 @@ ${summary}
 
 - Findings Count: ${findingsCount}
 - Fixed Chore ID: ${fixedChoreId || 'None'}
-- Quality Gate Passed: ${gatePassed ? 'Yes' : 'No'}
+- Local checks (tests and hygiene) passed: ${gatePassed ? 'Yes' : 'No'}
+- SonarQube Cloud quality gate: ${sonarLabel(sonarStatus)}
+- Merge decision: ${mergeDecision || 'nothing to merge'}
 - Crash Recovered: ${crashRecovered ? 'Yes' : 'No'}
 
 ## Shift Assessment & Skipped Human Review
-- All automated checks and code hygiene audits executed successfully.
-- Code coverage and test suites verified against sample-app specifications.
+- Local checks are the sample-app unit tests plus simple hygiene rules. They are not the SonarQube Cloud quality gate.
 - Skipped Items: Manual deep security pentesting and senior architect code review (deferred to human review stage).
 `;
 
@@ -318,11 +373,13 @@ ${summary}
     <ul>
       <li><strong>Findings Count:</strong> ${findingsCount}</li>
       <li><strong>Fixed Chore ID:</strong> ${fixedChoreId || 'None'}</li>
-      <li><strong>Quality Gate Passed:</strong> ${gatePassed ? 'Yes' : 'No'}</li>
+      <li><strong>Local checks (tests and hygiene) passed:</strong> ${gatePassed ? 'Yes' : 'No'}</li>
+      <li><strong>SonarQube Cloud quality gate:</strong> ${sonarLabel(sonarStatus)}</li>
+      <li><strong>Merge decision:</strong> ${mergeDecision || 'nothing to merge'}</li>
       <li><strong>Crash Recovered:</strong> ${crashRecovered ? 'Yes' : 'No'}</li>
     </ul>
     <h2>Shift Assessment & Skipped Human Review</h2>
-    <p>All automated checks and code hygiene audits executed successfully. Manual deep security pentesting and senior architect code review were skipped and remain pending human review.</p>
+    <p>Local checks are the sample-app unit tests plus simple hygiene rules. They are not the SonarQube Cloud quality gate. Manual deep security pentesting and senior architect code review were skipped and remain pending human review.</p>
   </div>
 </body>
 </html>

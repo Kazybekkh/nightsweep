@@ -17,7 +17,11 @@ NightSweep uses the strongest integration pattern between both tools:
 1. **Built with Tirion**: The sample application (`sample-app/`) and core agent modules (`src/`) were scaffolded and implemented using `tirion --prompt`.
 2. **Orchestrated on Omega**: Every shift runs as a crash-safe `AgentWorkflowRunner` workflow (`@future-agi/omega-core`) with durable memory (`@future-agi/omega-memory` `FileMemoryStore`) and atomic disk checkpointing after every superstep.
 3. **Omega delegates code changes to Tirion**: During each shift, the Omega workflow invokes `tirion --prompt` through the `run_tirion_fix` tool step to perform the actual code edit.
-4. **SonarQube and test quality gate**: The `verify_quality_gate` step runs the unit test suite, checks static hygiene rules, and queries the SonarQube Cloud quality gate API when `SONAR_TOKEN` is configured. Nothing is marked passed unless the gate is green.
+4. **Quality gate and merge rule**: Tirion makes each change on the local review branch `nightsweep/review`. The `verify_quality_gate` step checks that branch with the unit tests and hygiene rules, then decides:
+   - SonarQube Cloud connected (`SONAR_TOKEN` and `SONAR_PROJECT_KEY` set): the branch is merged into `main` only if the local checks pass and SonarQube Cloud reports quality gate `OK`.
+   - SonarQube Cloud not connected: the change stays on `nightsweep/review` and is not merged into `main`. The log and morning report say SonarQube Cloud is not connected. Set `NIGHTSWEEP_ALLOW_MERGE_WITHOUT_SONAR=1` to merge on local checks only; the report still says SonarQube Cloud was not connected.
+
+The chore list lives in `chores/queue.json` and is read at the start of every shift, so chores can be added while the daemon runs.
 
 ## Agent Crew Architecture
 
@@ -109,6 +113,7 @@ npm run report
 - `src/cli.mjs` - CLI for `once`, `daemon`, and `report`
 - `src/pull-the-plug.mjs` - Standalone `SIGKILL` crash-and-resume verification script
 - `sample-app/` - Target Node.js invoice and ledger library swept by the overnight crew
+- `chores/queue.json` - Queue of hygiene and test-gap chores, re-read every shift
 - `runs/` - Timestamped shift logs (`night-shift.log`, `night-shift.jsonl`), morning reports, and checkpoint state
 - `test/nightsweep.test.mjs` - Automated test suite
 
@@ -117,3 +122,9 @@ npm run report
 - **Tirion** (Sonar) - primary coding agent used to scaffold and build `sample-app/`, `src/`, and tests, and invoked at runtime by the Mechanic tool step
 - **Omega** (Future AGI) - `@future-agi/omega-core`, `@future-agi/omega-sdk`, `@future-agi/omega-memory`
 - **Grok Bot** - assisted with initial project planning, debugging Omega provider registration, and git/CI setup
+
+## License
+
+MIT. See `LICENSE`.
+
+The pull-the-plug demo runs in dry-run mode by default. `node src/pull-the-plug.mjs --live` runs it in live mode, where the resumed Tirion step calls the real Tirion CLI.

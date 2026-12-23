@@ -56,6 +56,20 @@ test('calculateInvoiceSummary zero tax, negative tax validation, and boundary di
   assert.throws(() => calculateInvoiceSummary([{ qty: 1, unitPrice: 100 }], 10, 101), RangeError);
 });
 
+test('calculateInvoiceSummary empty items array and invalid item structures', () => {
+  const emptySummary = calculateInvoiceSummary([], 10, 15);
+  assert.equal(emptySummary.subtotal, 0);
+  assert.equal(emptySummary.discountAmount, 0);
+  assert.equal(emptySummary.taxAmount, 0);
+  assert.equal(emptySummary.total, 0);
+
+  assert.throws(() => calculateInvoiceSummary('not-an-array'), TypeError);
+  assert.throws(() => calculateInvoiceSummary([null]), TypeError);
+  assert.throws(() => calculateInvoiceSummary([{ qty: '2', unitPrice: 50 }]), TypeError);
+  assert.throws(() => calculateInvoiceSummary([{ qty: 2, unitPrice: '50' }]), TypeError);
+  assert.throws(() => calculateInvoiceSummary([{ qty: 2 }]), TypeError);
+});
+
 test('Ledger core functionality', () => {
   const ledger = new Ledger();
   ledger.addEntry({ id: 'E1', account: 'assets', amount: 500, description: 'Capital' });

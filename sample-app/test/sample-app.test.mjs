@@ -91,7 +91,18 @@ test('Ledger core functionality', () => {
 
 test('Validator core functionality', () => {
   assert.equal(isValidEmail('test@example.com'), true);
+  assert.equal(isValidEmail('user.name+tag@sub.domain.org'), true);
   assert.equal(isValidEmail('invalid-email'), false);
+  assert.equal(isValidEmail('missing-at-domain.com'), false);
+  assert.equal(isValidEmail('missingdomain@'), false);
+  assert.equal(isValidEmail('@missingusername.com'), false);
+  assert.equal(isValidEmail('spaces in@domain.com'), false);
+  assert.equal(isValidEmail('email@domain withspaces.com'), false);
+  assert.equal(isValidEmail(null), false);
+  assert.equal(isValidEmail(undefined), false);
+  assert.equal(isValidEmail(12345), false);
+  assert.equal(isValidEmail({}), false);
+  assert.equal(isValidEmail(['test@example.com']), false);
 
   assert.equal(isValidInvoiceId('INV-2023-0001'), true);
   assert.equal(isValidInvoiceId('INV-23-1'), false);

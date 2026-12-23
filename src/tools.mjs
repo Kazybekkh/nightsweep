@@ -328,7 +328,21 @@ export function createNightSweepTools({
         let localMain = null;
         try { localMain = git(repoRoot, ['rev-parse', 'main']).trim(); } catch (e) {}
         result.sonarUpToDate = Boolean(result.sonarMainCommit && localMain && result.sonarMainCommit === localMain);
-        if (result.sonarStatus === 'OK' && !result.sonarUpToDate) {
+        // Committing runs/ logs moves main without changing analyzed source.
+        // If the latest SonarQube analysis of main is OK and every newer main commit
+        // only changed runs/, that OK still describes the code and counts as passing.
+        result.sonarRunsOnlyDrift = false;
+        if (!result.sonarUpToDate && result.sonarMainCommit && localMain) {
+          try {
+            git(repoRoot, ['merge-base', '--is-ancestor', result.sonarMainCommit, localMain]);
+            const changed = git(repoRoot, ['diff', '--name-only', result.sonarMainCommit, localMain])
+              .split(/\n/).map((line) => line.trim()).filter(Boolean);
+            result.sonarRunsOnlyDrift = changed.every((name) => name === 'runs' || name.startsWith('runs/'));
+          } catch (e) {
+            result.sonarRunsOnlyDrift = false;
+          }
+        }
+        if (result.sonarStatus === 'OK' && !result.sonarUpToDate && !result.sonarRunsOnlyDrift) {
           result.sonarStatus = 'OK_STALE';
         }
         result.sonarPassed = result.sonarStatus === 'OK';

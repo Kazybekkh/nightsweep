@@ -1,11 +1,11 @@
 {
-  "savedAt": "2026-12-23T14:34:17.868Z",
-  "workflowRunId": "workflow_run_ef9e9a07-aded-43c6-a428-e1c17b456db6",
+  "savedAt": "2026-12-23T14:37:27.188Z",
+  "workflowRunId": "workflow_run_4930470d-0faf-43b8-a10c-ee0b21a841fa",
   "checkpoint": {
-    "id": "workflow_checkpoint_c7f08b1b-e12c-4faf-8c19-31fccfabe092",
+    "id": "workflow_checkpoint_bf10dae0-3990-4d51-8527-dd9dcd5d2a9d",
     "phase": "finished",
     "superstep": 7,
-    "createdAt": "2026-12-23T14:34:17.868Z",
+    "createdAt": "2026-12-23T14:37:27.187Z",
     "completedNodeIds": [
       "input",
       "scan_codebase",
@@ -38,16 +38,16 @@
     "nextNodeIds": [],
     "state": {
       "input": {
-        "shiftId": "shift-1798036448742",
+        "shiftId": "shift-1798036638151",
         "crashRecovered": false
       },
       "nodes": {
         "input": {
-          "shiftId": "shift-1798036448742",
+          "shiftId": "shift-1798036638151",
           "crashRecovered": false
         },
         "scan_codebase": {
-          "id": "tool_call_60f0f0c2-070e-4bbf-a259-69edb63021a4",
+          "id": "tool_call_cd20d879-0946-4a90-b29f-3dfc8043fcd4",
           "name": "scan_codebase",
           "ok": true,
           "content": {
@@ -58,12 +58,6 @@
               "sample-app/test/sample-app.test.mjs"
             ],
             "findings": [
-              {
-                "choreId": "chore-currency-formatting",
-                "title": "Add currency formatting edge-case tests",
-                "targetFile": "sample-app/test/sample-app.test.mjs",
-                "instructions": "Add unit tests for formatCurrency with invalid currencies, negative amounts, and non-numeric input."
-              },
               {
                 "choreId": "chore-invoice-id-formats",
                 "title": "Add invoice ID format tests",
@@ -221,52 +215,52 @@
                 "instructions": "Add unit tests that validateInvoicePayload handles items that are null, not an array, or contain null entries without throwing."
               }
             ],
-            "pendingCount": 27,
-            "nextChoreId": "chore-currency-formatting",
-            "nextChoreTitle": "Add currency formatting edge-case tests",
+            "pendingCount": 26,
+            "nextChoreId": "chore-invoice-id-formats",
+            "nextChoreTitle": "Add invoice ID format tests",
             "nextChoreTargetFile": "sample-app/test/sample-app.test.mjs",
-            "nextChoreInstructions": "Add unit tests for formatCurrency with invalid currencies, negative amounts, and non-numeric input."
+            "nextChoreInstructions": "Add unit tests for isValidInvoiceId covering valid INV-YYYY-XXXX ids and invalid ids (wrong prefix, wrong digit counts, lowercase, non-string)."
           },
           "metadata": {
             "durationMs": 22
           }
         },
         "scout_triage": {
-          "id": "run_cd885e77-7f79-4390-a507-b93bf5684708",
+          "id": "run_972e3975-9eb7-49d3-9d33-f9ce95b476e9",
           "agentId": "scout-agent",
-          "sessionId": "session_efa083b9-36ef-4e0c-b0e6-00f1f2eae786",
-          "traceId": "trace_92338051-9c97-4294-a5d6-951b3d6b59d7",
-          "content": "Implement targeted unit tests in sample-app/test/sample-app.test.mjs to validate currency formatting edge cases like zero, negative, and extreme values. Verify that these new tests pass successfully alongside the existing test suite to ensure robust financial calculations.",
+          "sessionId": "session_980e2f0c-141e-495b-b84c-41447c9a7982",
+          "traceId": "trace_73c1cc8b-3ccd-4887-af9e-78add2075e8e",
+          "content": "Add comprehensive validation tests for invoice ID formats directly within the test suite in sample-app/test/sample-app.test.mjs. Verify edge cases and invalid patterns to ensure robust handling of all expected invoice identifier structures.",
           "toolResults": [],
           "learningItems": 0,
           "memoriesWritten": 0
         },
         "run_tirion_fix": {
-          "id": "tool_call_b01efb35-eacb-402a-a073-e05a13943a4c",
+          "id": "tool_call_015308d1-cdc5-4b06-9db8-c674fd2916aa",
           "name": "run_tirion_fix",
           "ok": true,
           "content": {
-            "choreId": "chore-currency-formatting",
+            "choreId": "chore-invoice-id-formats",
             "applied": true,
-            "sessionId": "sess_031d0b68d5c12c14",
+            "sessionId": "sess_0b1d6d24c8518831",
             "exitCode": 0,
             "branch": "nightsweep/review",
-            "baseCommit": "ea7a8f50b64b15deb5f4f1fd64437f915aec4385",
+            "baseCommit": "98cf0573704590a88533281a3efc4b7e8920c8a9",
             "changedFiles": [
               "sample-app/test/sample-app.test.mjs"
             ],
-            "summary": "mjs`. All tests successfully passed when running `node --test sample-app/test/sample-app.test.mjs`.\n\ntirion: session sess_031d0b68d5c12c14\ntool: symbol_overview, formatCurrency\ntool: glob, **/*{test,Test,spec,Spec}*\ntool: read_slice, sample-app/test/sample-app.test.mjs\ntool: read_slice, sample-app/src/invoice.js\ntool: apply_patch, sample-app/test/sample-app.test.mjs\ntool: shell, node --test sample-app/test/sample-app.test.mjs\ntool: shell, git status --short\ntirion: completed in 6s, 7 tool calls, 2 files, gemini-2.5-flash, 85,584 input and 390 output tokens, $0.01, session sess_031d0b68d5c12c14"
+            "summary": " numbers, objects, and arrays). \n\nAll tests passed successfully when running `node --test sample-app/test/sample-app.test.mjs`.\n\ntirion: session sess_0b1d6d24c8518831\ntool: symbol_overview, isValidInvoiceId\ntool: glob, **/*{test,Test,spec,Spec}*\ntool: read_slice, sample-app/test/sample-app.test.mjs\ntool: read_slice, sample-app/src/validator.js\ntool: apply_patch, sample-app/test/sample-app.test.mjs\ntool: shell, node --test sample-app/test/sample-app.test.mjs\ntirion: completed in 6s, 6 tool calls, 2 files, gemini-2.5-flash, 71,519 input and 610 output tokens, $0.01, session sess_0b1d6d24c8518831"
           },
           "metadata": {
-            "durationMs": 7092
+            "durationMs": 7000
           }
         },
         "verify_quality_gate": {
-          "id": "tool_call_b06804ce-631c-4ca9-9b2d-cbb42938a20a",
+          "id": "tool_call_256b698d-3443-4628-9cf1-b9262936fd8e",
           "name": "verify_quality_gate",
           "ok": true,
           "content": {
-            "choreId": "chore-currency-formatting",
+            "choreId": "chore-invoice-id-formats",
             "branch": "nightsweep/review",
             "testsPassed": true,
             "hygienePassed": true,
@@ -278,26 +272,26 @@
             "mergeDecision": "held on branch nightsweep/review: SonarQube Cloud quality gate on main is OK_STALE, not OK",
             "passed": false,
             "details": "ℹ tests 5; ℹ pass 5; ℹ fail 0",
-            "sonarMainCommit": "f9461ce21bf9f3af0a1027e6f46b7609f187c518",
-            "sonarAnalysisDate": "2026-12-23T14:24:30+0000",
+            "sonarMainCommit": "06de992d7b3fbb2ec70df4e15543984f6ad6ab74",
+            "sonarAnalysisDate": "2026-12-23T14:34:13+0000",
             "sonarUpToDate": false
           },
           "metadata": {
-            "durationMs": 417
+            "durationMs": 490
           }
         },
         "morning_briefing": {
-          "id": "run_d34d0156-d09f-433b-9857-d53edf33806b",
+          "id": "run_e59bde24-5a98-43f3-a922-b46b647c5a2a",
           "agentId": "briefing-agent",
-          "sessionId": "session_132cf399-164c-4aec-969f-d189803fa43c",
-          "traceId": "trace_81bc534f-0cd0-4306-9f89-c8330c613e47",
-          "content": "Overnight crew scanned and applied chore-currency-formatting successfully with Tirion, passing all local tests and hygiene checks. The overall gate failed because SonarQube Cloud status is currently OK_STALE on main instead of OK. Therefore, the merge decision is held on branch nightsweep/review until that gate is properly cleared.",
+          "sessionId": "session_93a72184-a3d4-4915-bd1c-3ed29b103345",
+          "traceId": "trace_b04e2a2d-c955-4574-ad96-6d8c78169240",
+          "content": "During shift-1798036638151, the overnight crew scanned and applied the chore-invoice-id-formats chore, and Tirion successfully fixed local test and hygiene checks. However, the overall quality gate failed because SonarQube Cloud status is currently OK_STALE rather than OK on the main branch. As a result, the merge decision is held on branch nightsweep/review, with no items skipped.",
           "toolResults": [],
           "learningItems": 0,
           "memoriesWritten": 0
         },
         "write_morning_report": {
-          "id": "tool_call_c043d736-5957-4e01-9128-94ee6c7afeb0",
+          "id": "tool_call_db182c0b-cf34-4777-ab90-87b2288f202c",
           "name": "write_morning_report",
           "ok": true,
           "content": {
@@ -306,10 +300,10 @@
             "htmlPath": "/workspace/nightsweep/runs/morning-report.html"
           },
           "metadata": {
-            "durationMs": 0
+            "durationMs": 1
           }
         },
-        "final": "Overnight crew scanned and applied chore-currency-formatting successfully with Tirion, passing all local tests and hygiene checks. The overall gate failed because SonarQube Cloud status is currently OK_STALE on main instead of OK. Therefore, the merge decision is held on branch nightsweep/review until that gate is properly cleared."
+        "final": "During shift-1798036638151, the overnight crew scanned and applied the chore-invoice-id-formats chore, and Tirion successfully fixed local test and hygiene checks. However, the overall quality gate failed because SonarQube Cloud status is currently OK_STALE rather than OK on the main branch. As a result, the merge decision is held on branch nightsweep/review, with no items skipped."
       },
       "steps": [
         {
@@ -317,14 +311,14 @@
           "kind": "input",
           "status": "succeeded",
           "superstep": 0,
-          "startedAt": "2026-12-23T14:34:08.754Z",
-          "endedAt": "2026-12-23T14:34:08.757Z",
+          "startedAt": "2026-12-23T14:37:18.165Z",
+          "endedAt": "2026-12-23T14:37:18.167Z",
           "input": {
-            "shiftId": "shift-1798036448742",
+            "shiftId": "shift-1798036638151",
             "crashRecovered": false
           },
           "output": {
-            "shiftId": "shift-1798036448742",
+            "shiftId": "shift-1798036638151",
             "crashRecovered": false
           }
         },
@@ -333,14 +327,14 @@
           "kind": "tool",
           "status": "succeeded",
           "superstep": 1,
-          "startedAt": "2026-12-23T14:34:08.758Z",
-          "endedAt": "2026-12-23T14:34:08.783Z",
+          "startedAt": "2026-12-23T14:37:18.169Z",
+          "endedAt": "2026-12-23T14:37:18.193Z",
           "input": {
-            "shiftId": "shift-1798036448742",
+            "shiftId": "shift-1798036638151",
             "crashRecovered": false
           },
           "output": {
-            "id": "tool_call_60f0f0c2-070e-4bbf-a259-69edb63021a4",
+            "id": "tool_call_cd20d879-0946-4a90-b29f-3dfc8043fcd4",
             "name": "scan_codebase",
             "ok": true,
             "content": {
@@ -351,12 +345,6 @@
                 "sample-app/test/sample-app.test.mjs"
               ],
               "findings": [
-                {
-                  "choreId": "chore-currency-formatting",
-                  "title": "Add currency formatting edge-case tests",
-                  "targetFile": "sample-app/test/sample-app.test.mjs",
-                  "instructions": "Add unit tests for formatCurrency with invalid currencies, negative amounts, and non-numeric input."
-                },
                 {
                   "choreId": "chore-invoice-id-formats",
                   "title": "Add invoice ID format tests",
@@ -514,18 +502,18 @@
                   "instructions": "Add unit tests that validateInvoicePayload handles items that are null, not an array, or contain null entries without throwing."
                 }
               ],
-              "pendingCount": 27,
-              "nextChoreId": "chore-currency-formatting",
-              "nextChoreTitle": "Add currency formatting edge-case tests",
+              "pendingCount": 26,
+              "nextChoreId": "chore-invoice-id-formats",
+              "nextChoreTitle": "Add invoice ID format tests",
               "nextChoreTargetFile": "sample-app/test/sample-app.test.mjs",
-              "nextChoreInstructions": "Add unit tests for formatCurrency with invalid currencies, negative amounts, and non-numeric input."
+              "nextChoreInstructions": "Add unit tests for isValidInvoiceId covering valid INV-YYYY-XXXX ids and invalid ids (wrong prefix, wrong digit counts, lowercase, non-string)."
             },
             "metadata": {
               "durationMs": 22
             }
           },
           "toolResult": {
-            "id": "tool_call_60f0f0c2-070e-4bbf-a259-69edb63021a4",
+            "id": "tool_call_cd20d879-0946-4a90-b29f-3dfc8043fcd4",
             "name": "scan_codebase",
             "ok": true,
             "content": {
@@ -536,12 +524,6 @@
                 "sample-app/test/sample-app.test.mjs"
               ],
               "findings": [
-                {
-                  "choreId": "chore-currency-formatting",
-                  "title": "Add currency formatting edge-case tests",
-                  "targetFile": "sample-app/test/sample-app.test.mjs",
-                  "instructions": "Add unit tests for formatCurrency with invalid currencies, negative amounts, and non-numeric input."
-                },
                 {
                   "choreId": "chore-invoice-id-formats",
                   "title": "Add invoice ID format tests",
@@ -699,11 +681,11 @@
                   "instructions": "Add unit tests that validateInvoicePayload handles items that are null, not an array, or contain null entries without throwing."
                 }
               ],
-              "pendingCount": 27,
-              "nextChoreId": "chore-currency-formatting",
-              "nextChoreTitle": "Add currency formatting edge-case tests",
+              "pendingCount": 26,
+              "nextChoreId": "chore-invoice-id-formats",
+              "nextChoreTitle": "Add invoice ID format tests",
               "nextChoreTargetFile": "sample-app/test/sample-app.test.mjs",
-              "nextChoreInstructions": "Add unit tests for formatCurrency with invalid currencies, negative amounts, and non-numeric input."
+              "nextChoreInstructions": "Add unit tests for isValidInvoiceId covering valid INV-YYYY-XXXX ids and invalid ids (wrong prefix, wrong digit counts, lowercase, non-string)."
             },
             "metadata": {
               "durationMs": 22
@@ -715,77 +697,77 @@
           "kind": "agent",
           "status": "succeeded",
           "superstep": 2,
-          "startedAt": "2026-12-23T14:34:08.785Z",
-          "endedAt": "2026-12-23T14:34:09.483Z",
-          "input": "Triage 27 findings across [\"sample-app/src/invoice.js\",\"sample-app/src/ledger.js\",\"sample-app/src/validator.js\",\"sample-app/test/sample-app.test.mjs\"] files. Selected chore: chore-currency-formatting (Add currency formatting edge-case tests) in sample-app/test/sample-app.test.mjs.",
+          "startedAt": "2026-12-23T14:37:18.194Z",
+          "endedAt": "2026-12-23T14:37:18.911Z",
+          "input": "Triage 26 findings across [\"sample-app/src/invoice.js\",\"sample-app/src/ledger.js\",\"sample-app/src/validator.js\",\"sample-app/test/sample-app.test.mjs\"] files. Selected chore: chore-invoice-id-formats (Add invoice ID format tests) in sample-app/test/sample-app.test.mjs.",
           "output": {
-            "id": "run_cd885e77-7f79-4390-a507-b93bf5684708",
+            "id": "run_972e3975-9eb7-49d3-9d33-f9ce95b476e9",
             "agentId": "scout-agent",
-            "sessionId": "session_efa083b9-36ef-4e0c-b0e6-00f1f2eae786",
-            "traceId": "trace_92338051-9c97-4294-a5d6-951b3d6b59d7",
-            "content": "Implement targeted unit tests in sample-app/test/sample-app.test.mjs to validate currency formatting edge cases like zero, negative, and extreme values. Verify that these new tests pass successfully alongside the existing test suite to ensure robust financial calculations.",
+            "sessionId": "session_980e2f0c-141e-495b-b84c-41447c9a7982",
+            "traceId": "trace_73c1cc8b-3ccd-4887-af9e-78add2075e8e",
+            "content": "Add comprehensive validation tests for invoice ID formats directly within the test suite in sample-app/test/sample-app.test.mjs. Verify edge cases and invalid patterns to ensure robust handling of all expected invoice identifier structures.",
             "toolResults": [],
             "learningItems": 0,
             "memoriesWritten": 0
           },
-          "runtimeRunId": "run_cd885e77-7f79-4390-a507-b93bf5684708",
-          "runtimeTraceId": "trace_92338051-9c97-4294-a5d6-951b3d6b59d7"
+          "runtimeRunId": "run_972e3975-9eb7-49d3-9d33-f9ce95b476e9",
+          "runtimeTraceId": "trace_73c1cc8b-3ccd-4887-af9e-78add2075e8e"
         },
         {
           "nodeId": "run_tirion_fix",
           "kind": "tool",
           "status": "succeeded",
           "superstep": 3,
-          "startedAt": "2026-12-23T14:34:09.484Z",
-          "endedAt": "2026-12-23T14:34:16.577Z",
+          "startedAt": "2026-12-23T14:37:18.912Z",
+          "endedAt": "2026-12-23T14:37:25.914Z",
           "input": {
-            "id": "run_cd885e77-7f79-4390-a507-b93bf5684708",
+            "id": "run_972e3975-9eb7-49d3-9d33-f9ce95b476e9",
             "agentId": "scout-agent",
-            "sessionId": "session_efa083b9-36ef-4e0c-b0e6-00f1f2eae786",
-            "traceId": "trace_92338051-9c97-4294-a5d6-951b3d6b59d7",
-            "content": "Implement targeted unit tests in sample-app/test/sample-app.test.mjs to validate currency formatting edge cases like zero, negative, and extreme values. Verify that these new tests pass successfully alongside the existing test suite to ensure robust financial calculations.",
+            "sessionId": "session_980e2f0c-141e-495b-b84c-41447c9a7982",
+            "traceId": "trace_73c1cc8b-3ccd-4887-af9e-78add2075e8e",
+            "content": "Add comprehensive validation tests for invoice ID formats directly within the test suite in sample-app/test/sample-app.test.mjs. Verify edge cases and invalid patterns to ensure robust handling of all expected invoice identifier structures.",
             "toolResults": [],
             "learningItems": 0,
             "memoriesWritten": 0
           },
           "output": {
-            "id": "tool_call_b01efb35-eacb-402a-a073-e05a13943a4c",
+            "id": "tool_call_015308d1-cdc5-4b06-9db8-c674fd2916aa",
             "name": "run_tirion_fix",
             "ok": true,
             "content": {
-              "choreId": "chore-currency-formatting",
+              "choreId": "chore-invoice-id-formats",
               "applied": true,
-              "sessionId": "sess_031d0b68d5c12c14",
+              "sessionId": "sess_0b1d6d24c8518831",
               "exitCode": 0,
               "branch": "nightsweep/review",
-              "baseCommit": "ea7a8f50b64b15deb5f4f1fd64437f915aec4385",
+              "baseCommit": "98cf0573704590a88533281a3efc4b7e8920c8a9",
               "changedFiles": [
                 "sample-app/test/sample-app.test.mjs"
               ],
-              "summary": "mjs`. All tests successfully passed when running `node --test sample-app/test/sample-app.test.mjs`.\n\ntirion: session sess_031d0b68d5c12c14\ntool: symbol_overview, formatCurrency\ntool: glob, **/*{test,Test,spec,Spec}*\ntool: read_slice, sample-app/test/sample-app.test.mjs\ntool: read_slice, sample-app/src/invoice.js\ntool: apply_patch, sample-app/test/sample-app.test.mjs\ntool: shell, node --test sample-app/test/sample-app.test.mjs\ntool: shell, git status --short\ntirion: completed in 6s, 7 tool calls, 2 files, gemini-2.5-flash, 85,584 input and 390 output tokens, $0.01, session sess_031d0b68d5c12c14"
+              "summary": " numbers, objects, and arrays). \n\nAll tests passed successfully when running `node --test sample-app/test/sample-app.test.mjs`.\n\ntirion: session sess_0b1d6d24c8518831\ntool: symbol_overview, isValidInvoiceId\ntool: glob, **/*{test,Test,spec,Spec}*\ntool: read_slice, sample-app/test/sample-app.test.mjs\ntool: read_slice, sample-app/src/validator.js\ntool: apply_patch, sample-app/test/sample-app.test.mjs\ntool: shell, node --test sample-app/test/sample-app.test.mjs\ntirion: completed in 6s, 6 tool calls, 2 files, gemini-2.5-flash, 71,519 input and 610 output tokens, $0.01, session sess_0b1d6d24c8518831"
             },
             "metadata": {
-              "durationMs": 7092
+              "durationMs": 7000
             }
           },
           "toolResult": {
-            "id": "tool_call_b01efb35-eacb-402a-a073-e05a13943a4c",
+            "id": "tool_call_015308d1-cdc5-4b06-9db8-c674fd2916aa",
             "name": "run_tirion_fix",
             "ok": true,
             "content": {
-              "choreId": "chore-currency-formatting",
+              "choreId": "chore-invoice-id-formats",
               "applied": true,
-              "sessionId": "sess_031d0b68d5c12c14",
+              "sessionId": "sess_0b1d6d24c8518831",
               "exitCode": 0,
               "branch": "nightsweep/review",
-              "baseCommit": "ea7a8f50b64b15deb5f4f1fd64437f915aec4385",
+              "baseCommit": "98cf0573704590a88533281a3efc4b7e8920c8a9",
               "changedFiles": [
                 "sample-app/test/sample-app.test.mjs"
               ],
-              "summary": "mjs`. All tests successfully passed when running `node --test sample-app/test/sample-app.test.mjs`.\n\ntirion: session sess_031d0b68d5c12c14\ntool: symbol_overview, formatCurrency\ntool: glob, **/*{test,Test,spec,Spec}*\ntool: read_slice, sample-app/test/sample-app.test.mjs\ntool: read_slice, sample-app/src/invoice.js\ntool: apply_patch, sample-app/test/sample-app.test.mjs\ntool: shell, node --test sample-app/test/sample-app.test.mjs\ntool: shell, git status --short\ntirion: completed in 6s, 7 tool calls, 2 files, gemini-2.5-flash, 85,584 input and 390 output tokens, $0.01, session sess_031d0b68d5c12c14"
+              "summary": " numbers, objects, and arrays). \n\nAll tests passed successfully when running `node --test sample-app/test/sample-app.test.mjs`.\n\ntirion: session sess_0b1d6d24c8518831\ntool: symbol_overview, isValidInvoiceId\ntool: glob, **/*{test,Test,spec,Spec}*\ntool: read_slice, sample-app/test/sample-app.test.mjs\ntool: read_slice, sample-app/src/validator.js\ntool: apply_patch, sample-app/test/sample-app.test.mjs\ntool: shell, node --test sample-app/test/sample-app.test.mjs\ntirion: completed in 6s, 6 tool calls, 2 files, gemini-2.5-flash, 71,519 input and 610 output tokens, $0.01, session sess_0b1d6d24c8518831"
             },
             "metadata": {
-              "durationMs": 7092
+              "durationMs": 7000
             }
           }
         },
@@ -794,34 +776,34 @@
           "kind": "tool",
           "status": "succeeded",
           "superstep": 4,
-          "startedAt": "2026-12-23T14:34:16.578Z",
-          "endedAt": "2026-12-23T14:34:16.995Z",
+          "startedAt": "2026-12-23T14:37:25.914Z",
+          "endedAt": "2026-12-23T14:37:26.405Z",
           "input": {
-            "id": "tool_call_b01efb35-eacb-402a-a073-e05a13943a4c",
+            "id": "tool_call_015308d1-cdc5-4b06-9db8-c674fd2916aa",
             "name": "run_tirion_fix",
             "ok": true,
             "content": {
-              "choreId": "chore-currency-formatting",
+              "choreId": "chore-invoice-id-formats",
               "applied": true,
-              "sessionId": "sess_031d0b68d5c12c14",
+              "sessionId": "sess_0b1d6d24c8518831",
               "exitCode": 0,
               "branch": "nightsweep/review",
-              "baseCommit": "ea7a8f50b64b15deb5f4f1fd64437f915aec4385",
+              "baseCommit": "98cf0573704590a88533281a3efc4b7e8920c8a9",
               "changedFiles": [
                 "sample-app/test/sample-app.test.mjs"
               ],
-              "summary": "mjs`. All tests successfully passed when running `node --test sample-app/test/sample-app.test.mjs`.\n\ntirion: session sess_031d0b68d5c12c14\ntool: symbol_overview, formatCurrency\ntool: glob, **/*{test,Test,spec,Spec}*\ntool: read_slice, sample-app/test/sample-app.test.mjs\ntool: read_slice, sample-app/src/invoice.js\ntool: apply_patch, sample-app/test/sample-app.test.mjs\ntool: shell, node --test sample-app/test/sample-app.test.mjs\ntool: shell, git status --short\ntirion: completed in 6s, 7 tool calls, 2 files, gemini-2.5-flash, 85,584 input and 390 output tokens, $0.01, session sess_031d0b68d5c12c14"
+              "summary": " numbers, objects, and arrays). \n\nAll tests passed successfully when running `node --test sample-app/test/sample-app.test.mjs`.\n\ntirion: session sess_0b1d6d24c8518831\ntool: symbol_overview, isValidInvoiceId\ntool: glob, **/*{test,Test,spec,Spec}*\ntool: read_slice, sample-app/test/sample-app.test.mjs\ntool: read_slice, sample-app/src/validator.js\ntool: apply_patch, sample-app/test/sample-app.test.mjs\ntool: shell, node --test sample-app/test/sample-app.test.mjs\ntirion: completed in 6s, 6 tool calls, 2 files, gemini-2.5-flash, 71,519 input and 610 output tokens, $0.01, session sess_0b1d6d24c8518831"
             },
             "metadata": {
-              "durationMs": 7092
+              "durationMs": 7000
             }
           },
           "output": {
-            "id": "tool_call_b06804ce-631c-4ca9-9b2d-cbb42938a20a",
+            "id": "tool_call_256b698d-3443-4628-9cf1-b9262936fd8e",
             "name": "verify_quality_gate",
             "ok": true,
             "content": {
-              "choreId": "chore-currency-formatting",
+              "choreId": "chore-invoice-id-formats",
               "branch": "nightsweep/review",
               "testsPassed": true,
               "hygienePassed": true,
@@ -833,20 +815,20 @@
               "mergeDecision": "held on branch nightsweep/review: SonarQube Cloud quality gate on main is OK_STALE, not OK",
               "passed": false,
               "details": "ℹ tests 5; ℹ pass 5; ℹ fail 0",
-              "sonarMainCommit": "f9461ce21bf9f3af0a1027e6f46b7609f187c518",
-              "sonarAnalysisDate": "2026-12-23T14:24:30+0000",
+              "sonarMainCommit": "06de992d7b3fbb2ec70df4e15543984f6ad6ab74",
+              "sonarAnalysisDate": "2026-12-23T14:34:13+0000",
               "sonarUpToDate": false
             },
             "metadata": {
-              "durationMs": 417
+              "durationMs": 490
             }
           },
           "toolResult": {
-            "id": "tool_call_b06804ce-631c-4ca9-9b2d-cbb42938a20a",
+            "id": "tool_call_256b698d-3443-4628-9cf1-b9262936fd8e",
             "name": "verify_quality_gate",
             "ok": true,
             "content": {
-              "choreId": "chore-currency-formatting",
+              "choreId": "chore-invoice-id-formats",
               "branch": "nightsweep/review",
               "testsPassed": true,
               "hygienePassed": true,
@@ -858,12 +840,12 @@
               "mergeDecision": "held on branch nightsweep/review: SonarQube Cloud quality gate on main is OK_STALE, not OK",
               "passed": false,
               "details": "ℹ tests 5; ℹ pass 5; ℹ fail 0",
-              "sonarMainCommit": "f9461ce21bf9f3af0a1027e6f46b7609f187c518",
-              "sonarAnalysisDate": "2026-12-23T14:24:30+0000",
+              "sonarMainCommit": "06de992d7b3fbb2ec70df4e15543984f6ad6ab74",
+              "sonarAnalysisDate": "2026-12-23T14:34:13+0000",
               "sonarUpToDate": false
             },
             "metadata": {
-              "durationMs": 417
+              "durationMs": 490
             }
           }
         },
@@ -872,41 +854,41 @@
           "kind": "agent",
           "status": "succeeded",
           "superstep": 5,
-          "startedAt": "2026-12-23T14:34:16.996Z",
-          "endedAt": "2026-12-23T14:34:17.863Z",
-          "input": "Write an honest 3-sentence morning handover for shift shift-1798036448742. Chore: chore-currency-formatting (applied=true). Overall gate passed=false (tests=true). SonarQube Cloud status=OK_STALE. Merge decision: held on branch nightsweep/review: SonarQube Cloud quality gate on main is OK_STALE, not OK. Local checks (tests and hygiene) passed=true. Be honest and do not confuse local checks with the SonarQube status. If SonarQube Cloud is NOT_CONNECTED, say it was not checked. Crash recovered=false.",
+          "startedAt": "2026-12-23T14:37:26.406Z",
+          "endedAt": "2026-12-23T14:37:27.180Z",
+          "input": "Write an honest 3-sentence morning handover for shift shift-1798036638151. Chore: chore-invoice-id-formats (applied=true). Overall gate passed=false (tests=true). SonarQube Cloud status=OK_STALE. Merge decision: held on branch nightsweep/review: SonarQube Cloud quality gate on main is OK_STALE, not OK. Local checks (tests and hygiene) passed=true. Be honest and do not confuse local checks with the SonarQube status. If SonarQube Cloud is NOT_CONNECTED, say it was not checked. Crash recovered=false.",
           "output": {
-            "id": "run_d34d0156-d09f-433b-9857-d53edf33806b",
+            "id": "run_e59bde24-5a98-43f3-a922-b46b647c5a2a",
             "agentId": "briefing-agent",
-            "sessionId": "session_132cf399-164c-4aec-969f-d189803fa43c",
-            "traceId": "trace_81bc534f-0cd0-4306-9f89-c8330c613e47",
-            "content": "Overnight crew scanned and applied chore-currency-formatting successfully with Tirion, passing all local tests and hygiene checks. The overall gate failed because SonarQube Cloud status is currently OK_STALE on main instead of OK. Therefore, the merge decision is held on branch nightsweep/review until that gate is properly cleared.",
+            "sessionId": "session_93a72184-a3d4-4915-bd1c-3ed29b103345",
+            "traceId": "trace_b04e2a2d-c955-4574-ad96-6d8c78169240",
+            "content": "During shift-1798036638151, the overnight crew scanned and applied the chore-invoice-id-formats chore, and Tirion successfully fixed local test and hygiene checks. However, the overall quality gate failed because SonarQube Cloud status is currently OK_STALE rather than OK on the main branch. As a result, the merge decision is held on branch nightsweep/review, with no items skipped.",
             "toolResults": [],
             "learningItems": 0,
             "memoriesWritten": 0
           },
-          "runtimeRunId": "run_d34d0156-d09f-433b-9857-d53edf33806b",
-          "runtimeTraceId": "trace_81bc534f-0cd0-4306-9f89-c8330c613e47"
+          "runtimeRunId": "run_e59bde24-5a98-43f3-a922-b46b647c5a2a",
+          "runtimeTraceId": "trace_b04e2a2d-c955-4574-ad96-6d8c78169240"
         },
         {
           "nodeId": "write_morning_report",
           "kind": "tool",
           "status": "succeeded",
           "superstep": 6,
-          "startedAt": "2026-12-23T14:34:17.864Z",
-          "endedAt": "2026-12-23T14:34:17.865Z",
+          "startedAt": "2026-12-23T14:37:27.182Z",
+          "endedAt": "2026-12-23T14:37:27.184Z",
           "input": {
-            "id": "run_d34d0156-d09f-433b-9857-d53edf33806b",
+            "id": "run_e59bde24-5a98-43f3-a922-b46b647c5a2a",
             "agentId": "briefing-agent",
-            "sessionId": "session_132cf399-164c-4aec-969f-d189803fa43c",
-            "traceId": "trace_81bc534f-0cd0-4306-9f89-c8330c613e47",
-            "content": "Overnight crew scanned and applied chore-currency-formatting successfully with Tirion, passing all local tests and hygiene checks. The overall gate failed because SonarQube Cloud status is currently OK_STALE on main instead of OK. Therefore, the merge decision is held on branch nightsweep/review until that gate is properly cleared.",
+            "sessionId": "session_93a72184-a3d4-4915-bd1c-3ed29b103345",
+            "traceId": "trace_b04e2a2d-c955-4574-ad96-6d8c78169240",
+            "content": "During shift-1798036638151, the overnight crew scanned and applied the chore-invoice-id-formats chore, and Tirion successfully fixed local test and hygiene checks. However, the overall quality gate failed because SonarQube Cloud status is currently OK_STALE rather than OK on the main branch. As a result, the merge decision is held on branch nightsweep/review, with no items skipped.",
             "toolResults": [],
             "learningItems": 0,
             "memoriesWritten": 0
           },
           "output": {
-            "id": "tool_call_c043d736-5957-4e01-9128-94ee6c7afeb0",
+            "id": "tool_call_db182c0b-cf34-4777-ab90-87b2288f202c",
             "name": "write_morning_report",
             "ok": true,
             "content": {
@@ -915,11 +897,11 @@
               "htmlPath": "/workspace/nightsweep/runs/morning-report.html"
             },
             "metadata": {
-              "durationMs": 0
+              "durationMs": 1
             }
           },
           "toolResult": {
-            "id": "tool_call_c043d736-5957-4e01-9128-94ee6c7afeb0",
+            "id": "tool_call_db182c0b-cf34-4777-ab90-87b2288f202c",
             "name": "write_morning_report",
             "ok": true,
             "content": {
@@ -928,7 +910,7 @@
               "htmlPath": "/workspace/nightsweep/runs/morning-report.html"
             },
             "metadata": {
-              "durationMs": 0
+              "durationMs": 1
             }
           }
         },
@@ -937,10 +919,10 @@
           "kind": "output",
           "status": "succeeded",
           "superstep": 7,
-          "startedAt": "2026-12-23T14:34:17.867Z",
-          "endedAt": "2026-12-23T14:34:17.867Z",
-          "input": "Overnight crew scanned and applied chore-currency-formatting successfully with Tirion, passing all local tests and hygiene checks. The overall gate failed because SonarQube Cloud status is currently OK_STALE on main instead of OK. Therefore, the merge decision is held on branch nightsweep/review until that gate is properly cleared.",
-          "output": "Overnight crew scanned and applied chore-currency-formatting successfully with Tirion, passing all local tests and hygiene checks. The overall gate failed because SonarQube Cloud status is currently OK_STALE on main instead of OK. Therefore, the merge decision is held on branch nightsweep/review until that gate is properly cleared."
+          "startedAt": "2026-12-23T14:37:27.185Z",
+          "endedAt": "2026-12-23T14:37:27.186Z",
+          "input": "During shift-1798036638151, the overnight crew scanned and applied the chore-invoice-id-formats chore, and Tirion successfully fixed local test and hygiene checks. However, the overall quality gate failed because SonarQube Cloud status is currently OK_STALE rather than OK on the main branch. As a result, the merge decision is held on branch nightsweep/review, with no items skipped.",
+          "output": "During shift-1798036638151, the overnight crew scanned and applied the chore-invoice-id-formats chore, and Tirion successfully fixed local test and hygiene checks. However, the overall quality gate failed because SonarQube Cloud status is currently OK_STALE rather than OK on the main branch. As a result, the merge decision is held on branch nightsweep/review, with no items skipped."
         }
       ]
     },

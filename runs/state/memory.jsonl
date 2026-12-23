@@ -1,1 +1,5 @@
 {"choreId":"chore-ledger-duplicate","summary":"Add ledger duplicate ID prevention check","timestamp":"2026-12-23T14:08:19.730Z"}
+{"choreId":"chore-invoice-zero-tax","summary":"Add comprehensive zero tax and edge-case tests","timestamp":"2026-12-23T14:09:17.676Z"}
+{"choreId":"chore-validator-payload","summary":"attempted, not applied: Validate malformed payloads and empty items in validator","timestamp":"2026-12-23T14:15:10.229Z"}
+{"choreId":"chore-invoice-empty-items","summary":"Add test cases for empty invoice items array","timestamp":"2026-12-23T14:18:27.738Z"}
+{"choreId":"chore-validator-email-formats","summary":"Add comprehensive email format edge cases in validator","timestamp":"2026-12-23T14:20:45.371Z"}

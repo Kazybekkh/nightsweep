@@ -1,2 +1,13 @@
 [2026-12-23T14:08:03.638Z] [14:08:03 UTC] [INFO] [orchestrator] Starting shift shift-1798034883630 (mode=live)
 [2026-12-23T14:08:20.645Z] [14:08:20 UTC] [INFO] [gatekeeper] Shift shift-1798034883630 finished: status=succeeded, chore=chore-ledger-duplicate, applied=true, gatePassed=true
+[2026-12-23T14:09:03.790Z] [14:09:03 UTC] [INFO] [orchestrator] Starting shift shift-1798034943783 (mode=live)
+[2026-12-23T14:09:18.541Z] [14:09:18 UTC] [INFO] [gatekeeper] Shift shift-1798034943783 finished: status=succeeded, chore=chore-invoice-zero-tax, applied=true, gatePassed=true
+[2026-12-23T14:15:03.894Z] [14:15:03 UTC] [INFO] [system] daemon restarted to load review-branch merge gate and chore queue (previous daemon pid 862280 stopped at 2026-12-23T14:15:02Z) (pid 874295, interval 12 min)
+[2026-12-23T14:15:03.903Z] [14:15:03 UTC] [INFO] [orchestrator] Starting shift shift-1798035303895 (mode=live)
+[2026-12-23T14:15:10.945Z] [14:15:10 UTC] [WARN] [gatekeeper] Shift shift-1798035303895 finished: status=succeeded, chore=chore-validator-payload, applied=false, gatePassed=false, sonar=NOT_CONNECTED, merged=false, decision=nothing to merge
+[2026-12-23T14:18:21.749Z] [14:18:21 UTC] [INFO] [system] daemon restarted to load SonarQube Cloud gate check through the public API (previous daemon pid 874295 stopped at 2026-12-23T14:18:20Z) (pid 880123, interval 12 min)
+[2026-12-23T14:18:21.757Z] [14:18:21 UTC] [INFO] [orchestrator] Starting shift shift-1798035501750 (mode=live)
+[2026-12-23T14:18:28.962Z] [14:18:28 UTC] [WARN] [gatekeeper] Shift shift-1798035501750 finished: status=succeeded, chore=chore-invoice-empty-items, applied=true, gatePassed=false, sonar=NOT_COMPUTED, merged=false, decision=held on branch nightsweep/review: SonarQube Cloud quality gate on main is NOT_COMPUTED, not OK
+[2026-12-23T14:20:36.708Z] [14:20:36 UTC] [INFO] [system] daemon restarted to load morning report fix (previous daemon pid 880123 stopped at 2026-12-23T14:20:35Z) (pid 883594, interval 12 min)
+[2026-12-23T14:20:36.717Z] [14:20:36 UTC] [INFO] [orchestrator] Starting shift shift-1798035636709 (mode=live)
+[2026-12-23T14:20:46.586Z] [14:20:46 UTC] [WARN] [gatekeeper] Shift shift-1798035636709 finished: status=succeeded, chore=chore-validator-email-formats, applied=true, gatePassed=false, sonar=OK_STALE, merged=false, decision=held on branch nightsweep/review: SonarQube Cloud quality gate on main is OK_STALE, not OK

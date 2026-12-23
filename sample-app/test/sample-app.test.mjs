@@ -77,14 +77,31 @@ test('Ledger core functionality', () => {
   const ledger = new Ledger();
   ledger.addEntry({ id: 'E1', account: 'assets', amount: 500, description: 'Capital' });
   ledger.addEntry({ id: 'E2', account: 'expenses', amount: -150, description: 'Supplies' });
+  ledger.addEntry({ id: 'E3', account: 'assets', amount: 250, description: 'Revenue' });
 
-  assert.equal(ledger.getBalance('assets'), 500);
+  assert.equal(ledger.getBalance('assets'), 750);
   assert.equal(ledger.getBalance('expenses'), -150);
-  assert.equal(ledger.getEntriesByAccount('assets').length, 1);
+  assert.equal(ledger.getBalance('unknown-account'), 0);
+
+  assert.throws(() => ledger.getBalance(123), TypeError);
+  assert.throws(() => ledger.getBalance(null), TypeError);
+  assert.throws(() => ledger.getBalance(undefined), TypeError);
+
+  const assetsEntries = ledger.getEntriesByAccount('assets');
+  assert.equal(assetsEntries.length, 2);
+  assert.equal(assetsEntries[0].id, 'E1');
+  assert.equal(assetsEntries[1].id, 'E3');
+
+  const unknownEntries = ledger.getEntriesByAccount('unknown-account');
+  assert.equal(unknownEntries.length, 0);
+
+  assert.throws(() => ledger.getEntriesByAccount(123), TypeError);
+  assert.throws(() => ledger.getEntriesByAccount(null), TypeError);
+  assert.throws(() => ledger.getEntriesByAccount(undefined), TypeError);
 
   const summary = ledger.exportSummary();
-  assert.equal(summary.totalEntries, 2);
-  assert.deepEqual(summary.accounts, { assets: 500, expenses: -150 });
+  assert.equal(summary.totalEntries, 3);
+  assert.deepEqual(summary.accounts, { assets: 750, expenses: -150 });
 
   // Test duplicate ID prevention
   assert.throws(() => {

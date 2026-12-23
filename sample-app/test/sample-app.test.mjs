@@ -22,7 +22,10 @@ test('Invoice calculations and formatting', () => {
   assert.equal(summary.total, 198);
 
   assert.equal(formatCurrency(1234.5), '$1,234.50');
+  assert.equal(formatCurrency(-1234.5), '-$1,234.50');
   assert.throws(() => formatCurrency('abc'), TypeError);
+  assert.throws(() => formatCurrency(NaN), TypeError);
+  assert.throws(() => formatCurrency(1234.5, 'INVALID'), RangeError);
 });
 
 test('calculateInvoiceSummary zero tax, negative tax validation, and boundary discounts', () => {
@@ -56,18 +59,49 @@ test('calculateInvoiceSummary zero tax, negative tax validation, and boundary di
   assert.throws(() => calculateInvoiceSummary([{ qty: 1, unitPrice: 100 }], 10, 101), RangeError);
 });
 
+test('calculateInvoiceSummary empty items array and invalid item structures', () => {
+  const emptySummary = calculateInvoiceSummary([], 10, 15);
+  assert.equal(emptySummary.subtotal, 0);
+  assert.equal(emptySummary.discountAmount, 0);
+  assert.equal(emptySummary.taxAmount, 0);
+  assert.equal(emptySummary.total, 0);
+
+  assert.throws(() => calculateInvoiceSummary('not-an-array'), TypeError);
+  assert.throws(() => calculateInvoiceSummary([null]), TypeError);
+  assert.throws(() => calculateInvoiceSummary([{ qty: '2', unitPrice: 50 }]), TypeError);
+  assert.throws(() => calculateInvoiceSummary([{ qty: 2, unitPrice: '50' }]), TypeError);
+  assert.throws(() => calculateInvoiceSummary([{ qty: 2 }]), TypeError);
+});
+
 test('Ledger core functionality', () => {
   const ledger = new Ledger();
   ledger.addEntry({ id: 'E1', account: 'assets', amount: 500, description: 'Capital' });
   ledger.addEntry({ id: 'E2', account: 'expenses', amount: -150, description: 'Supplies' });
+  ledger.addEntry({ id: 'E3', account: 'assets', amount: 250, description: 'Revenue' });
 
-  assert.equal(ledger.getBalance('assets'), 500);
+  assert.equal(ledger.getBalance('assets'), 750);
   assert.equal(ledger.getBalance('expenses'), -150);
-  assert.equal(ledger.getEntriesByAccount('assets').length, 1);
+  assert.equal(ledger.getBalance('unknown-account'), 0);
+
+  assert.throws(() => ledger.getBalance(123), TypeError);
+  assert.throws(() => ledger.getBalance(null), TypeError);
+  assert.throws(() => ledger.getBalance(undefined), TypeError);
+
+  const assetsEntries = ledger.getEntriesByAccount('assets');
+  assert.equal(assetsEntries.length, 2);
+  assert.equal(assetsEntries[0].id, 'E1');
+  assert.equal(assetsEntries[1].id, 'E3');
+
+  const unknownEntries = ledger.getEntriesByAccount('unknown-account');
+  assert.equal(unknownEntries.length, 0);
+
+  assert.throws(() => ledger.getEntriesByAccount(123), TypeError);
+  assert.throws(() => ledger.getEntriesByAccount(null), TypeError);
+  assert.throws(() => ledger.getEntriesByAccount(undefined), TypeError);
 
   const summary = ledger.exportSummary();
-  assert.equal(summary.totalEntries, 2);
-  assert.deepEqual(summary.accounts, { assets: 500, expenses: -150 });
+  assert.equal(summary.totalEntries, 3);
+  assert.deepEqual(summary.accounts, { assets: 750, expenses: -150 });
 
   // Test duplicate ID prevention
   assert.throws(() => {
@@ -77,10 +111,33 @@ test('Ledger core functionality', () => {
 
 test('Validator core functionality', () => {
   assert.equal(isValidEmail('test@example.com'), true);
+  assert.equal(isValidEmail('user.name+tag@sub.domain.org'), true);
   assert.equal(isValidEmail('invalid-email'), false);
+  assert.equal(isValidEmail('missing-at-domain.com'), false);
+  assert.equal(isValidEmail('missingdomain@'), false);
+  assert.equal(isValidEmail('@missingusername.com'), false);
+  assert.equal(isValidEmail('spaces in@domain.com'), false);
+  assert.equal(isValidEmail('email@domain withspaces.com'), false);
+  assert.equal(isValidEmail(null), false);
+  assert.equal(isValidEmail(undefined), false);
+  assert.equal(isValidEmail(12345), false);
+  assert.equal(isValidEmail({}), false);
+  assert.equal(isValidEmail(['test@example.com']), false);
 
   assert.equal(isValidInvoiceId('INV-2023-0001'), true);
-  assert.equal(isValidInvoiceId('INV-23-1'), false);
+  assert.equal(isValidInvoiceId('INV-1999-9999'), true);
+  assert.equal(isValidInvoiceId('INV-2023-123'), false);
+  assert.equal(isValidInvoiceId('INV-2023-12345'), false);
+  assert.equal(isValidInvoiceId('INV-23-0001'), false);
+  assert.equal(isValidInvoiceId('INV-ABCD-0001'), false);
+  assert.equal(isValidInvoiceId('INC-2023-0001'), false);
+  assert.equal(isValidInvoiceId('inv-2023-0001'), false);
+  assert.equal(isValidInvoiceId('INV-2023-0001-EXTRA'), false);
+  assert.equal(isValidInvoiceId(null), false);
+  assert.equal(isValidInvoiceId(undefined), false);
+  assert.equal(isValidInvoiceId(12345), false);
+  assert.equal(isValidInvoiceId({}), false);
+  assert.equal(isValidInvoiceId(['INV-2023-0001']), false);
 
   const payload = {
     invoiceId: 'INV-2023-0042',

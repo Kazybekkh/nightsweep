@@ -82,7 +82,7 @@ export function createShiftWorkflow(provider) {
         input:
           "Write an honest 3-sentence morning handover for shift {{input.shiftId}}. " +
           "Chore: {{nodes.run_tirion_fix.content.choreId}} (applied={{nodes.run_tirion_fix.content.applied}}). " +
-          "Local checks passed={{nodes.verify_quality_gate.content.passed}} (tests={{nodes.verify_quality_gate.content.testsPassed}}). SonarQube Cloud status={{nodes.verify_quality_gate.content.sonarStatus}}. Merge decision: {{nodes.verify_quality_gate.content.mergeDecision}}. Be honest: if SonarQube Cloud is NOT_CONNECTED, say it was not checked. " +
+          "Overall gate passed={{nodes.verify_quality_gate.content.passed}} (tests={{nodes.verify_quality_gate.content.testsPassed}}). SonarQube Cloud status={{nodes.verify_quality_gate.content.sonarStatus}}. Merge decision: {{nodes.verify_quality_gate.content.mergeDecision}}. Local checks (tests and hygiene) passed={{nodes.verify_quality_gate.content.localChecksPassed}}. Be honest and do not confuse local checks with the SonarQube status. If SonarQube Cloud is NOT_CONNECTED, say it was not checked. " +
           "Crash recovered={{input.crashRecovered}}."
       }),
       toolStep("write_morning_report", "write_morning_report", {
@@ -94,7 +94,8 @@ export function createShiftWorkflow(provider) {
           gatePassed: "{{nodes.verify_quality_gate.content.passed}}",
           crashRecovered: "{{input.crashRecovered}}",
           sonarStatus: "{{nodes.verify_quality_gate.content.sonarStatus}}",
-          mergeDecision: "{{nodes.verify_quality_gate.content.mergeDecision}}"
+          mergeDecision: "{{nodes.verify_quality_gate.content.mergeDecision}}",
+          localChecksPassed: "{{nodes.verify_quality_gate.content.localChecksPassed}}"
         }
       }),
       outputStep("final", { inputFrom: "nodes.morning_briefing.content" })

@@ -350,7 +350,7 @@ export function createNightSweepTools({
   const writeMorningReportTool = tool({
     name: 'write_morning_report',
     description: 'Writes morning report in Markdown and HTML with UTC timestamps.',
-    async execute({ shiftId, summary, findingsCount, fixedChoreId, gatePassed, crashRecovered, sonarStatus, mergeDecision }) {
+    async execute({ shiftId, summary, findingsCount, fixedChoreId, gatePassed, crashRecovered, sonarStatus, mergeDecision, localChecksPassed }) {
       const input = { shiftId, summary, findingsCount, fixedChoreId, gatePassed, crashRecovered, sonarStatus, mergeDecision };
       const nowUtc = new Date().toUTCString();
 
@@ -363,7 +363,7 @@ ${summary}
 
 - Findings Count: ${findingsCount}
 - Fixed Chore ID: ${fixedChoreId || 'None'}
-- Local checks (tests and hygiene) passed: ${gatePassed ? 'Yes' : 'No'}
+- Local checks (tests and hygiene) passed: ${localChecksPassed === undefined || localChecksPassed === null || localChecksPassed === '' ? (gatePassed ? 'Yes' : 'No') : (localChecksPassed === true || localChecksPassed === 'true' ? 'Yes' : 'No')}
 - SonarQube Cloud quality gate: ${sonarLabel(sonarStatus)}
 - Merge decision: ${mergeDecision || 'nothing to merge'}
 - Crash Recovered: ${crashRecovered ? 'Yes' : 'No'}
@@ -395,7 +395,7 @@ ${summary}
     <ul>
       <li><strong>Findings Count:</strong> ${findingsCount}</li>
       <li><strong>Fixed Chore ID:</strong> ${fixedChoreId || 'None'}</li>
-      <li><strong>Local checks (tests and hygiene) passed:</strong> ${gatePassed ? 'Yes' : 'No'}</li>
+      <li><strong>Local checks (tests and hygiene) passed:</strong> ${localChecksPassed === undefined || localChecksPassed === null || localChecksPassed === '' ? (gatePassed ? 'Yes' : 'No') : (localChecksPassed === true || localChecksPassed === 'true' ? 'Yes' : 'No')}</li>
       <li><strong>SonarQube Cloud quality gate:</strong> ${sonarLabel(sonarStatus)}</li>
       <li><strong>Merge decision:</strong> ${mergeDecision || 'nothing to merge'}</li>
       <li><strong>Crash Recovered:</strong> ${crashRecovered ? 'Yes' : 'No'}</li>

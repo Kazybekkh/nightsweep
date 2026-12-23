@@ -18,7 +18,6 @@ async function runPullThePlugDemo() {
     try {
       await runShift({
         runsDir: childRunsDir,
-        mode: 'dry-run',
         hangOnStep: 'run_tirion_fix',
         mode: MODE
       });

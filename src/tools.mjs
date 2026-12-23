@@ -13,7 +13,7 @@ function sonarLabel(status) {
 }
 
 function git(cwd, args) {
-  return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  return execFileSync('/usr/bin/git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
 function listSourceFiles(dir) {
@@ -260,7 +260,7 @@ export function createNightSweepTools({
 
         for (const file of listSourceFiles(join(repoRoot, 'sample-app', 'src'))) {
           const content = readFileSync(file, 'utf8');
-          if (/\beval\s*\(/.test(content) || /^\s*var\s/m.test(content) || /console\.log\(/.test(content) || /\bdebugger\b/.test(content)) {
+          if (/\beval\s*\(/.test(content) || content.split('\n').some((line) => line.trimStart().startsWith('var ')) || /console\.log\(/.test(content) || /\bdebugger\b/.test(content)) {
             result.hygienePassed = false;
             result.details += '; hygiene issue in ' + file;
           }

@@ -1,12 +1,12 @@
 # NightSweep Morning Report
-Shift ID: shift-1798037450955
-Timestamp (UTC): Wed, 23 Dec 2026 14:50:58 GMT
+Shift ID: shift-1798047510874
+Timestamp (UTC): Wed, 23 Dec 2026 17:38:42 GMT
 
 ## Summary
-During shift shift-1798037450955, the overnight crew scanned the repository and successfully verified the chore ledger export summary chore with Tirion. Although the chore ledger export summary application was skipped with applied set to false, local checks including tests and hygiene passed successfully. The quality gate verified that SonarQube Cloud status is OK, and the changes have been safely merged into main.
+During shift shift-1798047510874, the overnight crew scanned the codebase and successfully applied chore-ledger-invalid-entries. We fixed the issues alongside Tirion and verified that both local tests and hygiene checks passed completely. The changes have been successfully merged into main following a confirmed OK status from the SonarQube Cloud quality gate.
 
-- Findings Count: 24
-- Fixed Chore ID: chore-ledger-export-summary
+- Findings Count: 23
+- Fixed Chore ID: chore-ledger-invalid-entries
 - Local checks (tests and hygiene) passed: Yes
 - SonarQube Cloud quality gate: OK
 - Merge decision: merged into main: SonarQube Cloud quality gate OK

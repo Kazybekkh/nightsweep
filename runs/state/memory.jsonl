@@ -7,3 +7,4 @@
 {"choreId":"chore-invoice-id-formats","summary":"Add invoice ID format tests","timestamp":"2026-12-23T14:37:25.913Z"}
 {"choreId":"chore-ledger-balance","summary":"Add ledger balance and account filtering tests","timestamp":"2026-12-23T14:38:49.649Z"}
 {"choreId":"chore-ledger-export-summary","summary":"attempted, not applied: Add ledger exportSummary tests","timestamp":"2026-12-23T14:50:57.028Z"}
+{"choreId":"chore-ledger-invalid-entries","summary":"Add ledger invalid entry tests","timestamp":"2026-12-23T17:38:41.462Z"}

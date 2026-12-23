@@ -24,3 +24,6 @@
 [2026-12-23T14:38:50.856Z] [14:38:50 UTC] [WARN] [gatekeeper] Shift shift-1798036722137 finished: status=succeeded, chore=chore-ledger-balance, applied=true, gatePassed=false, sonar=OK_STALE, merged=false, decision=held on branch nightsweep/review: SonarQube Cloud quality gate on main is OK_STALE, not OK
 [2026-12-23T14:50:50.956Z] [14:50:50 UTC] [INFO] [orchestrator] Starting shift shift-1798037450955 (mode=live)
 [2026-12-23T14:50:58.228Z] [14:50:58 UTC] [INFO] [gatekeeper] Shift shift-1798037450955 finished: status=succeeded, chore=chore-ledger-export-summary, applied=false, gatePassed=true, sonar=OK, merged=true, decision=merged into main: SonarQube Cloud quality gate OK
+[2026-12-23T17:38:30.872Z] [17:38:30 UTC] [INFO] [system] daemon restarted because pid 905245 was still alive but had logged no shift since 2026-12-23T14:50:58Z, although its interval is 12 minutes (previous daemon pid 905245 stopped at 2026-12-23T17:38:28Z) (pid 922673, interval 12 min)
+[2026-12-23T17:38:30.882Z] [17:38:30 UTC] [INFO] [orchestrator] Starting shift shift-1798047510874 (mode=live)
+[2026-12-23T17:38:42.652Z] [17:38:42 UTC] [INFO] [gatekeeper] Shift shift-1798047510874 finished: status=succeeded, chore=chore-ledger-invalid-entries, applied=true, gatePassed=true, sonar=OK, merged=true, decision=merged into main: SonarQube Cloud quality gate OK

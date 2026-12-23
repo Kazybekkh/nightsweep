@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { calculateLineTotal, calculateInvoiceSummary, formatCurrency } from '../src/invoice.js';
+import { Ledger } from '../src/ledger.js';
+import { isValidEmail, isValidInvoiceId, validateInvoicePayload } from '../src/validator.js';
+
+test('Invoice calculations and formatting', () => {
+  assert.equal(calculateLineTotal(2, 10.5), 21.0);
+  assert.throws(() => calculateLineTotal(-1, 10), RangeError);
+  assert.throws(() => calculateLineTotal(2, '10'), TypeError);
+
+  const summary = calculateInvoiceSummary([
+    { qty: 2, unitPrice: 50 },
+    { qty: 1, unitPrice: 100 }
+  ], 10, 10);
+
+  // Subtotal: 200, Discount 10% (20), Taxable: 180, Tax 10% (18), Total: 198
+  assert.equal(summary.subtotal, 200);
+  assert.equal(summary.discountAmount, 20);
+  assert.equal(summary.taxAmount, 18);
+  assert.equal(summary.total, 198);
+
+  assert.equal(formatCurrency(1234.5), '$1,234.50');
+  assert.throws(() => formatCurrency('abc'), TypeError);
+});
+
+test('Ledger core functionality', () => {
+  const ledger = new Ledger();
+  ledger.addEntry({ id: 'E1', account: 'assets', amount: 500, description: 'Capital' });
+  ledger.addEntry({ id: 'E2', account: 'expenses', amount: -150, description: 'Supplies' });
+
+  assert.equal(ledger.getBalance('assets'), 500);
+  assert.equal(ledger.getBalance('expenses'), -150);
+  assert.equal(ledger.getEntriesByAccount('assets').length, 1);
+
+  const summary = ledger.exportSummary();
+  assert.equal(summary.totalEntries, 2);
+  assert.deepEqual(summary.accounts, { assets: 500, expenses: -150 });
+
+  // Test duplicate ID prevention
+  assert.throws(() => {
+    ledger.addEntry({ id: 'E1', account: 'assets', amount: 100 });
+  }, /Duplicate entry id/);
+});
+
+test('Validator core functionality', () => {
+  assert.equal(isValidEmail('test@example.com'), true);
+  assert.equal(isValidEmail('invalid-email'), false);
+
+  assert.equal(isValidInvoiceId('INV-2023-0001'), true);
+  assert.equal(isValidInvoiceId('INV-23-1'), false);
+
+  const payload = {
+    invoiceId: 'INV-2023-0042',
+    customerEmail: 'client@example.com',
+    items: [
+      { description: 'Consulting', qty: 10, unitPrice: 150 }
+    ]
+  };
+
+  const result = validateInvoicePayload(payload);
+  assert.equal(result.valid, true);
+  assert.equal(result.errors.length, 0);
+});

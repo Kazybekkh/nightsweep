@@ -142,5 +142,53 @@
     "title": "Add validator tests for multiple simultaneous errors",
     "targetFile": "sample-app/test/sample-app.test.mjs",
     "instructions": "Add a unit test that validateInvoicePayload returns valid false and lists every error when invoiceId, customerEmail and items are all invalid."
+  },
+  {
+    "choreId": "chore-ledger-count-by-account",
+    "title": "Add Ledger.countByAccount with tests",
+    "targetFile": "sample-app/src/ledger.js",
+    "instructions": "Add Ledger.countByAccount(account) returning how many entries belong to that account, throwing TypeError for a non-string account. Add unit tests in sample-app/test/sample-app.test.mjs and run them."
+  },
+  {
+    "choreId": "chore-ledger-accounts-list",
+    "title": "Add Ledger.accounts with tests",
+    "targetFile": "sample-app/src/ledger.js",
+    "instructions": "Add Ledger.accounts() returning a sorted array of unique account names. Add unit tests in sample-app/test/sample-app.test.mjs and run them."
+  },
+  {
+    "choreId": "chore-invoice-total-quantity",
+    "title": "Add totalQuantity helper with tests",
+    "targetFile": "sample-app/src/invoice.js",
+    "instructions": "Add and export totalQuantity(items) in sample-app/src/invoice.js returning the sum of item quantities, throwing TypeError if items is not an array. Add unit tests in sample-app/test/sample-app.test.mjs and run them."
+  },
+  {
+    "choreId": "chore-validator-invoice-id-tests",
+    "title": "Add validator tests for invoice id edge cases",
+    "targetFile": "sample-app/test/sample-app.test.mjs",
+    "instructions": "Add unit tests that validateInvoicePayload reports an invalid invoiceId for lowercase prefixes and wrong digit counts, and accepts INV-2026-0001."
+  },
+  {
+    "choreId": "chore-ledger-negative-amounts",
+    "title": "Add ledger tests for negative amounts",
+    "targetFile": "sample-app/test/sample-app.test.mjs",
+    "instructions": "Add unit tests showing Ledger accepts negative amounts (debits) and getBalance reflects them correctly."
+  },
+  {
+    "choreId": "chore-format-currency-rounding",
+    "title": "Add formatCurrency rounding tests",
+    "targetFile": "sample-app/test/sample-app.test.mjs",
+    "instructions": "Add unit tests for formatCurrency rounding to two decimals, for example 1.005 and 1234.5."
+  },
+  {
+    "choreId": "chore-invoice-default-args",
+    "title": "Add tests for invoice default arguments",
+    "targetFile": "sample-app/test/sample-app.test.mjs",
+    "instructions": "Add unit tests that calculateInvoiceSummary uses taxRate 0 and discountPercent 0 when they are omitted."
+  },
+  {
+    "choreId": "chore-validator-null-items",
+    "title": "Add validator tests for null items",
+    "targetFile": "sample-app/test/sample-app.test.mjs",
+    "instructions": "Add unit tests that validateInvoicePayload handles items that are null, not an array, or contain null entries without throwing."
   }
 ]

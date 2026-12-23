@@ -22,7 +22,10 @@ test('Invoice calculations and formatting', () => {
   assert.equal(summary.total, 198);
 
   assert.equal(formatCurrency(1234.5), '$1,234.50');
+  assert.equal(formatCurrency(-1234.5), '-$1,234.50');
   assert.throws(() => formatCurrency('abc'), TypeError);
+  assert.throws(() => formatCurrency(NaN), TypeError);
+  assert.throws(() => formatCurrency(1234.5, 'INVALID'), RangeError);
 });
 
 test('calculateInvoiceSummary zero tax, negative tax validation, and boundary discounts', () => {

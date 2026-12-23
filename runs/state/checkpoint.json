@@ -1,11 +1,11 @@
 {
-  "savedAt": "2026-12-23T14:20:46.585Z",
-  "workflowRunId": "workflow_run_046793e8-40ce-46e0-9d46-509e542eb426",
+  "savedAt": "2026-12-23T14:34:17.868Z",
+  "workflowRunId": "workflow_run_ef9e9a07-aded-43c6-a428-e1c17b456db6",
   "checkpoint": {
-    "id": "workflow_checkpoint_d79044df-0cf2-4ed7-8a8f-06a924c3ff0a",
+    "id": "workflow_checkpoint_c7f08b1b-e12c-4faf-8c19-31fccfabe092",
     "phase": "finished",
     "superstep": 7,
-    "createdAt": "2026-12-23T14:20:46.585Z",
+    "createdAt": "2026-12-23T14:34:17.868Z",
     "completedNodeIds": [
       "input",
       "scan_codebase",
@@ -38,16 +38,16 @@
     "nextNodeIds": [],
     "state": {
       "input": {
-        "shiftId": "shift-1798035636709",
+        "shiftId": "shift-1798036448742",
         "crashRecovered": false
       },
       "nodes": {
         "input": {
-          "shiftId": "shift-1798035636709",
+          "shiftId": "shift-1798036448742",
           "crashRecovered": false
         },
         "scan_codebase": {
-          "id": "tool_call_e6ae07f1-e710-47f7-833c-2f4b735167b1",
+          "id": "tool_call_60f0f0c2-070e-4bbf-a259-69edb63021a4",
           "name": "scan_codebase",
           "ok": true,
           "content": {
@@ -58,12 +58,6 @@
               "sample-app/test/sample-app.test.mjs"
             ],
             "findings": [
-              {
-                "choreId": "chore-validator-email-formats",
-                "title": "Add comprehensive email format edge cases in validator",
-                "targetFile": "sample-app/test/sample-app.test.mjs",
-                "instructions": "Add unit tests for isValidEmail with various malformed formats (missing @, missing domain, spaces, non-string input)."
-              },
               {
                 "choreId": "chore-currency-formatting",
                 "title": "Add currency formatting edge-case tests",
@@ -177,54 +171,102 @@
                 "title": "Add validator tests for multiple simultaneous errors",
                 "targetFile": "sample-app/test/sample-app.test.mjs",
                 "instructions": "Add a unit test that validateInvoicePayload returns valid false and lists every error when invoiceId, customerEmail and items are all invalid."
+              },
+              {
+                "choreId": "chore-ledger-count-by-account",
+                "title": "Add Ledger.countByAccount with tests",
+                "targetFile": "sample-app/src/ledger.js",
+                "instructions": "Add Ledger.countByAccount(account) returning how many entries belong to that account, throwing TypeError for a non-string account. Add unit tests in sample-app/test/sample-app.test.mjs and run them."
+              },
+              {
+                "choreId": "chore-ledger-accounts-list",
+                "title": "Add Ledger.accounts with tests",
+                "targetFile": "sample-app/src/ledger.js",
+                "instructions": "Add Ledger.accounts() returning a sorted array of unique account names. Add unit tests in sample-app/test/sample-app.test.mjs and run them."
+              },
+              {
+                "choreId": "chore-invoice-total-quantity",
+                "title": "Add totalQuantity helper with tests",
+                "targetFile": "sample-app/src/invoice.js",
+                "instructions": "Add and export totalQuantity(items) in sample-app/src/invoice.js returning the sum of item quantities, throwing TypeError if items is not an array. Add unit tests in sample-app/test/sample-app.test.mjs and run them."
+              },
+              {
+                "choreId": "chore-validator-invoice-id-tests",
+                "title": "Add validator tests for invoice id edge cases",
+                "targetFile": "sample-app/test/sample-app.test.mjs",
+                "instructions": "Add unit tests that validateInvoicePayload reports an invalid invoiceId for lowercase prefixes and wrong digit counts, and accepts INV-2026-0001."
+              },
+              {
+                "choreId": "chore-ledger-negative-amounts",
+                "title": "Add ledger tests for negative amounts",
+                "targetFile": "sample-app/test/sample-app.test.mjs",
+                "instructions": "Add unit tests showing Ledger accepts negative amounts (debits) and getBalance reflects them correctly."
+              },
+              {
+                "choreId": "chore-format-currency-rounding",
+                "title": "Add formatCurrency rounding tests",
+                "targetFile": "sample-app/test/sample-app.test.mjs",
+                "instructions": "Add unit tests for formatCurrency rounding to two decimals, for example 1.005 and 1234.5."
+              },
+              {
+                "choreId": "chore-invoice-default-args",
+                "title": "Add tests for invoice default arguments",
+                "targetFile": "sample-app/test/sample-app.test.mjs",
+                "instructions": "Add unit tests that calculateInvoiceSummary uses taxRate 0 and discountPercent 0 when they are omitted."
+              },
+              {
+                "choreId": "chore-validator-null-items",
+                "title": "Add validator tests for null items",
+                "targetFile": "sample-app/test/sample-app.test.mjs",
+                "instructions": "Add unit tests that validateInvoicePayload handles items that are null, not an array, or contain null entries without throwing."
               }
             ],
-            "pendingCount": 20,
-            "nextChoreId": "chore-validator-email-formats",
-            "nextChoreTitle": "Add comprehensive email format edge cases in validator",
+            "pendingCount": 27,
+            "nextChoreId": "chore-currency-formatting",
+            "nextChoreTitle": "Add currency formatting edge-case tests",
             "nextChoreTargetFile": "sample-app/test/sample-app.test.mjs",
-            "nextChoreInstructions": "Add unit tests for isValidEmail with various malformed formats (missing @, missing domain, spaces, non-string input)."
+            "nextChoreInstructions": "Add unit tests for formatCurrency with invalid currencies, negative amounts, and non-numeric input."
           },
           "metadata": {
-            "durationMs": 16
+            "durationMs": 22
           }
         },
         "scout_triage": {
-          "id": "run_742559ef-4e57-4481-953c-386a3e897bc0",
+          "id": "run_cd885e77-7f79-4390-a507-b93bf5684708",
           "agentId": "scout-agent",
-          "sessionId": "session_1fc938b3-7d94-4821-b359-300acda183c7",
-          "traceId": "trace_61b9c36f-a930-4ce8-a3a7-1ff6ce777c39",
-          "content": "Implement comprehensive email format edge cases within sample-app/test/sample-app.test.mjs to ensure rigorous input validation. This update addresses the selected finding by testing boundary conditions against sample-app/src/validator.js logic.",
+          "sessionId": "session_efa083b9-36ef-4e0c-b0e6-00f1f2eae786",
+          "traceId": "trace_92338051-9c97-4294-a5d6-951b3d6b59d7",
+          "content": "Implement targeted unit tests in sample-app/test/sample-app.test.mjs to validate currency formatting edge cases like zero, negative, and extreme values. Verify that these new tests pass successfully alongside the existing test suite to ensure robust financial calculations.",
           "toolResults": [],
           "learningItems": 0,
           "memoriesWritten": 0
         },
         "run_tirion_fix": {
-          "id": "tool_call_da1d77ba-314f-4243-9230-7d29b8db36b0",
+          "id": "tool_call_b01efb35-eacb-402a-a073-e05a13943a4c",
           "name": "run_tirion_fix",
           "ok": true,
           "content": {
-            "choreId": "chore-validator-email-formats",
+            "choreId": "chore-currency-formatting",
             "applied": true,
-            "sessionId": "sess_7b53cce241d2c035",
+            "sessionId": "sess_031d0b68d5c12c14",
             "exitCode": 0,
             "branch": "nightsweep/review",
-            "baseCommit": "d0bc73371271395032bee1f33822edf5abb5bbb4",
+            "baseCommit": "ea7a8f50b64b15deb5f4f1fd64437f915aec4385",
             "changedFiles": [
               "sample-app/test/sample-app.test.mjs"
             ],
-            "summary": "sample-app/test/sample-app.test.mjs`. All tests successfully passed when running `node --test sample-app/test/sample-app.test.mjs`.\n\ntirion: session sess_7b53cce241d2c035\ntool: symbol_overview, isValidEmail\ntool: glob, **/*{test,Test,spec,Spec}*\ntool: read_slice, sample-app/src/validator.js\ntool: read_slice, sample-app/test/sample-app.test.mjs\ntool: apply_patch, sample-app/test/sample-app.test.mjs\ntool: shell, node --test sample-app/test/sample-app.test.mjs\ntirion: completed in 7s, 6 tool calls, 2 files, gemini-2.5-flash, 56,174 input and 514 output tokens, $0.01, session sess_7b53cce241d2c035"
+            "summary": "mjs`. All tests successfully passed when running `node --test sample-app/test/sample-app.test.mjs`.\n\ntirion: session sess_031d0b68d5c12c14\ntool: symbol_overview, formatCurrency\ntool: glob, **/*{test,Test,spec,Spec}*\ntool: read_slice, sample-app/test/sample-app.test.mjs\ntool: read_slice, sample-app/src/invoice.js\ntool: apply_patch, sample-app/test/sample-app.test.mjs\ntool: shell, node --test sample-app/test/sample-app.test.mjs\ntool: shell, git status --short\ntirion: completed in 6s, 7 tool calls, 2 files, gemini-2.5-flash, 85,584 input and 390 output tokens, $0.01, session sess_031d0b68d5c12c14"
           },
           "metadata": {
-            "durationMs": 7841
+            "durationMs": 7092
           }
         },
         "verify_quality_gate": {
-          "id": "tool_call_730f8886-0642-47f0-973e-24f574dd21ed",
+          "id": "tool_call_b06804ce-631c-4ca9-9b2d-cbb42938a20a",
           "name": "verify_quality_gate",
           "ok": true,
           "content": {
-            "choreId": "chore-validator-email-formats",
+            "choreId": "chore-currency-formatting",
             "branch": "nightsweep/review",
             "testsPassed": true,
             "hygienePassed": true,
@@ -236,26 +278,26 @@
             "mergeDecision": "held on branch nightsweep/review: SonarQube Cloud quality gate on main is OK_STALE, not OK",
             "passed": false,
             "details": "ℹ tests 5; ℹ pass 5; ℹ fail 0",
-            "sonarMainCommit": "961b63f60dded438236221ec9ad245949157eb24",
-            "sonarAnalysisDate": "2026-12-23T14:19:41+0000",
+            "sonarMainCommit": "f9461ce21bf9f3af0a1027e6f46b7609f187c518",
+            "sonarAnalysisDate": "2026-12-23T14:24:30+0000",
             "sonarUpToDate": false
           },
           "metadata": {
-            "durationMs": 471
+            "durationMs": 417
           }
         },
         "morning_briefing": {
-          "id": "run_eb83455e-ff2c-4ed2-945d-fad09ffbe269",
+          "id": "run_d34d0156-d09f-433b-9857-d53edf33806b",
           "agentId": "briefing-agent",
-          "sessionId": "session_84f1b5c5-27fe-44ba-9e2d-c88325dfb74d",
-          "traceId": "trace_81425dae-7d6c-4bd0-8613-02892e3f2570",
-          "content": "Overnight crew scanned and applied chore-validator-email-formats with Tirion, successfully passing all local tests and code hygiene checks. However, the quality gate verification failed because the SonarQube Cloud status on main is currently OK_STALE rather than OK. Consequently, the merge decision is held on branch nightsweep/review until the remote quality gate is properly refreshed.",
+          "sessionId": "session_132cf399-164c-4aec-969f-d189803fa43c",
+          "traceId": "trace_81bc534f-0cd0-4306-9f89-c8330c613e47",
+          "content": "Overnight crew scanned and applied chore-currency-formatting successfully with Tirion, passing all local tests and hygiene checks. The overall gate failed because SonarQube Cloud status is currently OK_STALE on main instead of OK. Therefore, the merge decision is held on branch nightsweep/review until that gate is properly cleared.",
           "toolResults": [],
           "learningItems": 0,
           "memoriesWritten": 0
         },
         "write_morning_report": {
-          "id": "tool_call_62902ada-5505-433e-8a40-34f7784dc49e",
+          "id": "tool_call_c043d736-5957-4e01-9128-94ee6c7afeb0",
           "name": "write_morning_report",
           "ok": true,
           "content": {
@@ -267,7 +309,7 @@
             "durationMs": 0
           }
         },
-        "final": "Overnight crew scanned and applied chore-validator-email-formats with Tirion, successfully passing all local tests and code hygiene checks. However, the quality gate verification failed because the SonarQube Cloud status on main is currently OK_STALE rather than OK. Consequently, the merge decision is held on branch nightsweep/review until the remote quality gate is properly refreshed."
+        "final": "Overnight crew scanned and applied chore-currency-formatting successfully with Tirion, passing all local tests and hygiene checks. The overall gate failed because SonarQube Cloud status is currently OK_STALE on main instead of OK. Therefore, the merge decision is held on branch nightsweep/review until that gate is properly cleared."
       },
       "steps": [
         {
@@ -275,14 +317,14 @@
           "kind": "input",
           "status": "succeeded",
           "superstep": 0,
-          "startedAt": "2026-12-23T14:20:36.722Z",
-          "endedAt": "2026-12-23T14:20:36.735Z",
+          "startedAt": "2026-12-23T14:34:08.754Z",
+          "endedAt": "2026-12-23T14:34:08.757Z",
           "input": {
-            "shiftId": "shift-1798035636709",
+            "shiftId": "shift-1798036448742",
             "crashRecovered": false
           },
           "output": {
-            "shiftId": "shift-1798035636709",
+            "shiftId": "shift-1798036448742",
             "crashRecovered": false
           }
         },
@@ -291,14 +333,14 @@
           "kind": "tool",
           "status": "succeeded",
           "superstep": 1,
-          "startedAt": "2026-12-23T14:20:36.736Z",
-          "endedAt": "2026-12-23T14:20:36.755Z",
+          "startedAt": "2026-12-23T14:34:08.758Z",
+          "endedAt": "2026-12-23T14:34:08.783Z",
           "input": {
-            "shiftId": "shift-1798035636709",
+            "shiftId": "shift-1798036448742",
             "crashRecovered": false
           },
           "output": {
-            "id": "tool_call_e6ae07f1-e710-47f7-833c-2f4b735167b1",
+            "id": "tool_call_60f0f0c2-070e-4bbf-a259-69edb63021a4",
             "name": "scan_codebase",
             "ok": true,
             "content": {
@@ -309,12 +351,6 @@
                 "sample-app/test/sample-app.test.mjs"
               ],
               "findings": [
-                {
-                  "choreId": "chore-validator-email-formats",
-                  "title": "Add comprehensive email format edge cases in validator",
-                  "targetFile": "sample-app/test/sample-app.test.mjs",
-                  "instructions": "Add unit tests for isValidEmail with various malformed formats (missing @, missing domain, spaces, non-string input)."
-                },
                 {
                   "choreId": "chore-currency-formatting",
                   "title": "Add currency formatting edge-case tests",
@@ -428,20 +464,68 @@
                   "title": "Add validator tests for multiple simultaneous errors",
                   "targetFile": "sample-app/test/sample-app.test.mjs",
                   "instructions": "Add a unit test that validateInvoicePayload returns valid false and lists every error when invoiceId, customerEmail and items are all invalid."
+                },
+                {
+                  "choreId": "chore-ledger-count-by-account",
+                  "title": "Add Ledger.countByAccount with tests",
+                  "targetFile": "sample-app/src/ledger.js",
+                  "instructions": "Add Ledger.countByAccount(account) returning how many entries belong to that account, throwing TypeError for a non-string account. Add unit tests in sample-app/test/sample-app.test.mjs and run them."
+                },
+                {
+                  "choreId": "chore-ledger-accounts-list",
+                  "title": "Add Ledger.accounts with tests",
+                  "targetFile": "sample-app/src/ledger.js",
+                  "instructions": "Add Ledger.accounts() returning a sorted array of unique account names. Add unit tests in sample-app/test/sample-app.test.mjs and run them."
+                },
+                {
+                  "choreId": "chore-invoice-total-quantity",
+                  "title": "Add totalQuantity helper with tests",
+                  "targetFile": "sample-app/src/invoice.js",
+                  "instructions": "Add and export totalQuantity(items) in sample-app/src/invoice.js returning the sum of item quantities, throwing TypeError if items is not an array. Add unit tests in sample-app/test/sample-app.test.mjs and run them."
+                },
+                {
+                  "choreId": "chore-validator-invoice-id-tests",
+                  "title": "Add validator tests for invoice id edge cases",
+                  "targetFile": "sample-app/test/sample-app.test.mjs",
+                  "instructions": "Add unit tests that validateInvoicePayload reports an invalid invoiceId for lowercase prefixes and wrong digit counts, and accepts INV-2026-0001."
+                },
+                {
+                  "choreId": "chore-ledger-negative-amounts",
+                  "title": "Add ledger tests for negative amounts",
+                  "targetFile": "sample-app/test/sample-app.test.mjs",
+                  "instructions": "Add unit tests showing Ledger accepts negative amounts (debits) and getBalance reflects them correctly."
+                },
+                {
+                  "choreId": "chore-format-currency-rounding",
+                  "title": "Add formatCurrency rounding tests",
+                  "targetFile": "sample-app/test/sample-app.test.mjs",
+                  "instructions": "Add unit tests for formatCurrency rounding to two decimals, for example 1.005 and 1234.5."
+                },
+                {
+                  "choreId": "chore-invoice-default-args",
+                  "title": "Add tests for invoice default arguments",
+                  "targetFile": "sample-app/test/sample-app.test.mjs",
+                  "instructions": "Add unit tests that calculateInvoiceSummary uses taxRate 0 and discountPercent 0 when they are omitted."
+                },
+                {
+                  "choreId": "chore-validator-null-items",
+                  "title": "Add validator tests for null items",
+                  "targetFile": "sample-app/test/sample-app.test.mjs",
+                  "instructions": "Add unit tests that validateInvoicePayload handles items that are null, not an array, or contain null entries without throwing."
                 }
               ],
-              "pendingCount": 20,
-              "nextChoreId": "chore-validator-email-formats",
-              "nextChoreTitle": "Add comprehensive email format edge cases in validator",
+              "pendingCount": 27,
+              "nextChoreId": "chore-currency-formatting",
+              "nextChoreTitle": "Add currency formatting edge-case tests",
               "nextChoreTargetFile": "sample-app/test/sample-app.test.mjs",
-              "nextChoreInstructions": "Add unit tests for isValidEmail with various malformed formats (missing @, missing domain, spaces, non-string input)."
+              "nextChoreInstructions": "Add unit tests for formatCurrency with invalid currencies, negative amounts, and non-numeric input."
             },
             "metadata": {
-              "durationMs": 16
+              "durationMs": 22
             }
           },
           "toolResult": {
-            "id": "tool_call_e6ae07f1-e710-47f7-833c-2f4b735167b1",
+            "id": "tool_call_60f0f0c2-070e-4bbf-a259-69edb63021a4",
             "name": "scan_codebase",
             "ok": true,
             "content": {
@@ -452,12 +536,6 @@
                 "sample-app/test/sample-app.test.mjs"
               ],
               "findings": [
-                {
-                  "choreId": "chore-validator-email-formats",
-                  "title": "Add comprehensive email format edge cases in validator",
-                  "targetFile": "sample-app/test/sample-app.test.mjs",
-                  "instructions": "Add unit tests for isValidEmail with various malformed formats (missing @, missing domain, spaces, non-string input)."
-                },
                 {
                   "choreId": "chore-currency-formatting",
                   "title": "Add currency formatting edge-case tests",
@@ -571,16 +649,64 @@
                   "title": "Add validator tests for multiple simultaneous errors",
                   "targetFile": "sample-app/test/sample-app.test.mjs",
                   "instructions": "Add a unit test that validateInvoicePayload returns valid false and lists every error when invoiceId, customerEmail and items are all invalid."
+                },
+                {
+                  "choreId": "chore-ledger-count-by-account",
+                  "title": "Add Ledger.countByAccount with tests",
+                  "targetFile": "sample-app/src/ledger.js",
+                  "instructions": "Add Ledger.countByAccount(account) returning how many entries belong to that account, throwing TypeError for a non-string account. Add unit tests in sample-app/test/sample-app.test.mjs and run them."
+                },
+                {
+                  "choreId": "chore-ledger-accounts-list",
+                  "title": "Add Ledger.accounts with tests",
+                  "targetFile": "sample-app/src/ledger.js",
+                  "instructions": "Add Ledger.accounts() returning a sorted array of unique account names. Add unit tests in sample-app/test/sample-app.test.mjs and run them."
+                },
+                {
+                  "choreId": "chore-invoice-total-quantity",
+                  "title": "Add totalQuantity helper with tests",
+                  "targetFile": "sample-app/src/invoice.js",
+                  "instructions": "Add and export totalQuantity(items) in sample-app/src/invoice.js returning the sum of item quantities, throwing TypeError if items is not an array. Add unit tests in sample-app/test/sample-app.test.mjs and run them."
+                },
+                {
+                  "choreId": "chore-validator-invoice-id-tests",
+                  "title": "Add validator tests for invoice id edge cases",
+                  "targetFile": "sample-app/test/sample-app.test.mjs",
+                  "instructions": "Add unit tests that validateInvoicePayload reports an invalid invoiceId for lowercase prefixes and wrong digit counts, and accepts INV-2026-0001."
+                },
+                {
+                  "choreId": "chore-ledger-negative-amounts",
+                  "title": "Add ledger tests for negative amounts",
+                  "targetFile": "sample-app/test/sample-app.test.mjs",
+                  "instructions": "Add unit tests showing Ledger accepts negative amounts (debits) and getBalance reflects them correctly."
+                },
+                {
+                  "choreId": "chore-format-currency-rounding",
+                  "title": "Add formatCurrency rounding tests",
+                  "targetFile": "sample-app/test/sample-app.test.mjs",
+                  "instructions": "Add unit tests for formatCurrency rounding to two decimals, for example 1.005 and 1234.5."
+                },
+                {
+                  "choreId": "chore-invoice-default-args",
+                  "title": "Add tests for invoice default arguments",
+                  "targetFile": "sample-app/test/sample-app.test.mjs",
+                  "instructions": "Add unit tests that calculateInvoiceSummary uses taxRate 0 and discountPercent 0 when they are omitted."
+                },
+                {
+                  "choreId": "chore-validator-null-items",
+                  "title": "Add validator tests for null items",
+                  "targetFile": "sample-app/test/sample-app.test.mjs",
+                  "instructions": "Add unit tests that validateInvoicePayload handles items that are null, not an array, or contain null entries without throwing."
                 }
               ],
-              "pendingCount": 20,
-              "nextChoreId": "chore-validator-email-formats",
-              "nextChoreTitle": "Add comprehensive email format edge cases in validator",
+              "pendingCount": 27,
+              "nextChoreId": "chore-currency-formatting",
+              "nextChoreTitle": "Add currency formatting edge-case tests",
               "nextChoreTargetFile": "sample-app/test/sample-app.test.mjs",
-              "nextChoreInstructions": "Add unit tests for isValidEmail with various malformed formats (missing @, missing domain, spaces, non-string input)."
+              "nextChoreInstructions": "Add unit tests for formatCurrency with invalid currencies, negative amounts, and non-numeric input."
             },
             "metadata": {
-              "durationMs": 16
+              "durationMs": 22
             }
           }
         },
@@ -589,77 +715,77 @@
           "kind": "agent",
           "status": "succeeded",
           "superstep": 2,
-          "startedAt": "2026-12-23T14:20:36.757Z",
-          "endedAt": "2026-12-23T14:20:37.534Z",
-          "input": "Triage 20 findings across [\"sample-app/src/invoice.js\",\"sample-app/src/ledger.js\",\"sample-app/src/validator.js\",\"sample-app/test/sample-app.test.mjs\"] files. Selected chore: chore-validator-email-formats (Add comprehensive email format edge cases in validator) in sample-app/test/sample-app.test.mjs.",
+          "startedAt": "2026-12-23T14:34:08.785Z",
+          "endedAt": "2026-12-23T14:34:09.483Z",
+          "input": "Triage 27 findings across [\"sample-app/src/invoice.js\",\"sample-app/src/ledger.js\",\"sample-app/src/validator.js\",\"sample-app/test/sample-app.test.mjs\"] files. Selected chore: chore-currency-formatting (Add currency formatting edge-case tests) in sample-app/test/sample-app.test.mjs.",
           "output": {
-            "id": "run_742559ef-4e57-4481-953c-386a3e897bc0",
+            "id": "run_cd885e77-7f79-4390-a507-b93bf5684708",
             "agentId": "scout-agent",
-            "sessionId": "session_1fc938b3-7d94-4821-b359-300acda183c7",
-            "traceId": "trace_61b9c36f-a930-4ce8-a3a7-1ff6ce777c39",
-            "content": "Implement comprehensive email format edge cases within sample-app/test/sample-app.test.mjs to ensure rigorous input validation. This update addresses the selected finding by testing boundary conditions against sample-app/src/validator.js logic.",
+            "sessionId": "session_efa083b9-36ef-4e0c-b0e6-00f1f2eae786",
+            "traceId": "trace_92338051-9c97-4294-a5d6-951b3d6b59d7",
+            "content": "Implement targeted unit tests in sample-app/test/sample-app.test.mjs to validate currency formatting edge cases like zero, negative, and extreme values. Verify that these new tests pass successfully alongside the existing test suite to ensure robust financial calculations.",
             "toolResults": [],
             "learningItems": 0,
             "memoriesWritten": 0
           },
-          "runtimeRunId": "run_742559ef-4e57-4481-953c-386a3e897bc0",
-          "runtimeTraceId": "trace_61b9c36f-a930-4ce8-a3a7-1ff6ce777c39"
+          "runtimeRunId": "run_cd885e77-7f79-4390-a507-b93bf5684708",
+          "runtimeTraceId": "trace_92338051-9c97-4294-a5d6-951b3d6b59d7"
         },
         {
           "nodeId": "run_tirion_fix",
           "kind": "tool",
           "status": "succeeded",
           "superstep": 3,
-          "startedAt": "2026-12-23T14:20:37.535Z",
-          "endedAt": "2026-12-23T14:20:45.377Z",
+          "startedAt": "2026-12-23T14:34:09.484Z",
+          "endedAt": "2026-12-23T14:34:16.577Z",
           "input": {
-            "id": "run_742559ef-4e57-4481-953c-386a3e897bc0",
+            "id": "run_cd885e77-7f79-4390-a507-b93bf5684708",
             "agentId": "scout-agent",
-            "sessionId": "session_1fc938b3-7d94-4821-b359-300acda183c7",
-            "traceId": "trace_61b9c36f-a930-4ce8-a3a7-1ff6ce777c39",
-            "content": "Implement comprehensive email format edge cases within sample-app/test/sample-app.test.mjs to ensure rigorous input validation. This update addresses the selected finding by testing boundary conditions against sample-app/src/validator.js logic.",
+            "sessionId": "session_efa083b9-36ef-4e0c-b0e6-00f1f2eae786",
+            "traceId": "trace_92338051-9c97-4294-a5d6-951b3d6b59d7",
+            "content": "Implement targeted unit tests in sample-app/test/sample-app.test.mjs to validate currency formatting edge cases like zero, negative, and extreme values. Verify that these new tests pass successfully alongside the existing test suite to ensure robust financial calculations.",
             "toolResults": [],
             "learningItems": 0,
             "memoriesWritten": 0
           },
           "output": {
-            "id": "tool_call_da1d77ba-314f-4243-9230-7d29b8db36b0",
+            "id": "tool_call_b01efb35-eacb-402a-a073-e05a13943a4c",
             "name": "run_tirion_fix",
             "ok": true,
             "content": {
-              "choreId": "chore-validator-email-formats",
+              "choreId": "chore-currency-formatting",
               "applied": true,
-              "sessionId": "sess_7b53cce241d2c035",
+              "sessionId": "sess_031d0b68d5c12c14",
               "exitCode": 0,
               "branch": "nightsweep/review",
-              "baseCommit": "d0bc73371271395032bee1f33822edf5abb5bbb4",
+              "baseCommit": "ea7a8f50b64b15deb5f4f1fd64437f915aec4385",
               "changedFiles": [
                 "sample-app/test/sample-app.test.mjs"
               ],
-              "summary": "sample-app/test/sample-app.test.mjs`. All tests successfully passed when running `node --test sample-app/test/sample-app.test.mjs`.\n\ntirion: session sess_7b53cce241d2c035\ntool: symbol_overview, isValidEmail\ntool: glob, **/*{test,Test,spec,Spec}*\ntool: read_slice, sample-app/src/validator.js\ntool: read_slice, sample-app/test/sample-app.test.mjs\ntool: apply_patch, sample-app/test/sample-app.test.mjs\ntool: shell, node --test sample-app/test/sample-app.test.mjs\ntirion: completed in 7s, 6 tool calls, 2 files, gemini-2.5-flash, 56,174 input and 514 output tokens, $0.01, session sess_7b53cce241d2c035"
+              "summary": "mjs`. All tests successfully passed when running `node --test sample-app/test/sample-app.test.mjs`.\n\ntirion: session sess_031d0b68d5c12c14\ntool: symbol_overview, formatCurrency\ntool: glob, **/*{test,Test,spec,Spec}*\ntool: read_slice, sample-app/test/sample-app.test.mjs\ntool: read_slice, sample-app/src/invoice.js\ntool: apply_patch, sample-app/test/sample-app.test.mjs\ntool: shell, node --test sample-app/test/sample-app.test.mjs\ntool: shell, git status --short\ntirion: completed in 6s, 7 tool calls, 2 files, gemini-2.5-flash, 85,584 input and 390 output tokens, $0.01, session sess_031d0b68d5c12c14"
             },
             "metadata": {
-              "durationMs": 7841
+              "durationMs": 7092
             }
           },
           "toolResult": {
-            "id": "tool_call_da1d77ba-314f-4243-9230-7d29b8db36b0",
+            "id": "tool_call_b01efb35-eacb-402a-a073-e05a13943a4c",
             "name": "run_tirion_fix",
             "ok": true,
             "content": {
-              "choreId": "chore-validator-email-formats",
+              "choreId": "chore-currency-formatting",
               "applied": true,
-              "sessionId": "sess_7b53cce241d2c035",
+              "sessionId": "sess_031d0b68d5c12c14",
               "exitCode": 0,
               "branch": "nightsweep/review",
-              "baseCommit": "d0bc73371271395032bee1f33822edf5abb5bbb4",
+              "baseCommit": "ea7a8f50b64b15deb5f4f1fd64437f915aec4385",
               "changedFiles": [
                 "sample-app/test/sample-app.test.mjs"
               ],
-              "summary": "sample-app/test/sample-app.test.mjs`. All tests successfully passed when running `node --test sample-app/test/sample-app.test.mjs`.\n\ntirion: session sess_7b53cce241d2c035\ntool: symbol_overview, isValidEmail\ntool: glob, **/*{test,Test,spec,Spec}*\ntool: read_slice, sample-app/src/validator.js\ntool: read_slice, sample-app/test/sample-app.test.mjs\ntool: apply_patch, sample-app/test/sample-app.test.mjs\ntool: shell, node --test sample-app/test/sample-app.test.mjs\ntirion: completed in 7s, 6 tool calls, 2 files, gemini-2.5-flash, 56,174 input and 514 output tokens, $0.01, session sess_7b53cce241d2c035"
+              "summary": "mjs`. All tests successfully passed when running `node --test sample-app/test/sample-app.test.mjs`.\n\ntirion: session sess_031d0b68d5c12c14\ntool: symbol_overview, formatCurrency\ntool: glob, **/*{test,Test,spec,Spec}*\ntool: read_slice, sample-app/test/sample-app.test.mjs\ntool: read_slice, sample-app/src/invoice.js\ntool: apply_patch, sample-app/test/sample-app.test.mjs\ntool: shell, node --test sample-app/test/sample-app.test.mjs\ntool: shell, git status --short\ntirion: completed in 6s, 7 tool calls, 2 files, gemini-2.5-flash, 85,584 input and 390 output tokens, $0.01, session sess_031d0b68d5c12c14"
             },
             "metadata": {
-              "durationMs": 7841
+              "durationMs": 7092
             }
           }
         },
@@ -668,34 +794,34 @@
           "kind": "tool",
           "status": "succeeded",
           "superstep": 4,
-          "startedAt": "2026-12-23T14:20:45.378Z",
-          "endedAt": "2026-12-23T14:20:45.849Z",
+          "startedAt": "2026-12-23T14:34:16.578Z",
+          "endedAt": "2026-12-23T14:34:16.995Z",
           "input": {
-            "id": "tool_call_da1d77ba-314f-4243-9230-7d29b8db36b0",
+            "id": "tool_call_b01efb35-eacb-402a-a073-e05a13943a4c",
             "name": "run_tirion_fix",
             "ok": true,
             "content": {
-              "choreId": "chore-validator-email-formats",
+              "choreId": "chore-currency-formatting",
               "applied": true,
-              "sessionId": "sess_7b53cce241d2c035",
+              "sessionId": "sess_031d0b68d5c12c14",
               "exitCode": 0,
               "branch": "nightsweep/review",
-              "baseCommit": "d0bc73371271395032bee1f33822edf5abb5bbb4",
+              "baseCommit": "ea7a8f50b64b15deb5f4f1fd64437f915aec4385",
               "changedFiles": [
                 "sample-app/test/sample-app.test.mjs"
               ],
-              "summary": "sample-app/test/sample-app.test.mjs`. All tests successfully passed when running `node --test sample-app/test/sample-app.test.mjs`.\n\ntirion: session sess_7b53cce241d2c035\ntool: symbol_overview, isValidEmail\ntool: glob, **/*{test,Test,spec,Spec}*\ntool: read_slice, sample-app/src/validator.js\ntool: read_slice, sample-app/test/sample-app.test.mjs\ntool: apply_patch, sample-app/test/sample-app.test.mjs\ntool: shell, node --test sample-app/test/sample-app.test.mjs\ntirion: completed in 7s, 6 tool calls, 2 files, gemini-2.5-flash, 56,174 input and 514 output tokens, $0.01, session sess_7b53cce241d2c035"
+              "summary": "mjs`. All tests successfully passed when running `node --test sample-app/test/sample-app.test.mjs`.\n\ntirion: session sess_031d0b68d5c12c14\ntool: symbol_overview, formatCurrency\ntool: glob, **/*{test,Test,spec,Spec}*\ntool: read_slice, sample-app/test/sample-app.test.mjs\ntool: read_slice, sample-app/src/invoice.js\ntool: apply_patch, sample-app/test/sample-app.test.mjs\ntool: shell, node --test sample-app/test/sample-app.test.mjs\ntool: shell, git status --short\ntirion: completed in 6s, 7 tool calls, 2 files, gemini-2.5-flash, 85,584 input and 390 output tokens, $0.01, session sess_031d0b68d5c12c14"
             },
             "metadata": {
-              "durationMs": 7841
+              "durationMs": 7092
             }
           },
           "output": {
-            "id": "tool_call_730f8886-0642-47f0-973e-24f574dd21ed",
+            "id": "tool_call_b06804ce-631c-4ca9-9b2d-cbb42938a20a",
             "name": "verify_quality_gate",
             "ok": true,
             "content": {
-              "choreId": "chore-validator-email-formats",
+              "choreId": "chore-currency-formatting",
               "branch": "nightsweep/review",
               "testsPassed": true,
               "hygienePassed": true,
@@ -707,20 +833,20 @@
               "mergeDecision": "held on branch nightsweep/review: SonarQube Cloud quality gate on main is OK_STALE, not OK",
               "passed": false,
               "details": "ℹ tests 5; ℹ pass 5; ℹ fail 0",
-              "sonarMainCommit": "961b63f60dded438236221ec9ad245949157eb24",
-              "sonarAnalysisDate": "2026-12-23T14:19:41+0000",
+              "sonarMainCommit": "f9461ce21bf9f3af0a1027e6f46b7609f187c518",
+              "sonarAnalysisDate": "2026-12-23T14:24:30+0000",
               "sonarUpToDate": false
             },
             "metadata": {
-              "durationMs": 471
+              "durationMs": 417
             }
           },
           "toolResult": {
-            "id": "tool_call_730f8886-0642-47f0-973e-24f574dd21ed",
+            "id": "tool_call_b06804ce-631c-4ca9-9b2d-cbb42938a20a",
             "name": "verify_quality_gate",
             "ok": true,
             "content": {
-              "choreId": "chore-validator-email-formats",
+              "choreId": "chore-currency-formatting",
               "branch": "nightsweep/review",
               "testsPassed": true,
               "hygienePassed": true,
@@ -732,12 +858,12 @@
               "mergeDecision": "held on branch nightsweep/review: SonarQube Cloud quality gate on main is OK_STALE, not OK",
               "passed": false,
               "details": "ℹ tests 5; ℹ pass 5; ℹ fail 0",
-              "sonarMainCommit": "961b63f60dded438236221ec9ad245949157eb24",
-              "sonarAnalysisDate": "2026-12-23T14:19:41+0000",
+              "sonarMainCommit": "f9461ce21bf9f3af0a1027e6f46b7609f187c518",
+              "sonarAnalysisDate": "2026-12-23T14:24:30+0000",
               "sonarUpToDate": false
             },
             "metadata": {
-              "durationMs": 471
+              "durationMs": 417
             }
           }
         },
@@ -746,41 +872,41 @@
           "kind": "agent",
           "status": "succeeded",
           "superstep": 5,
-          "startedAt": "2026-12-23T14:20:45.851Z",
-          "endedAt": "2026-12-23T14:20:46.580Z",
-          "input": "Write an honest 3-sentence morning handover for shift shift-1798035636709. Chore: chore-validator-email-formats (applied=true). Overall gate passed=false (tests=true). SonarQube Cloud status=OK_STALE. Merge decision: held on branch nightsweep/review: SonarQube Cloud quality gate on main is OK_STALE, not OK. Local checks (tests and hygiene) passed=true. Be honest and do not confuse local checks with the SonarQube status. If SonarQube Cloud is NOT_CONNECTED, say it was not checked. Crash recovered=false.",
+          "startedAt": "2026-12-23T14:34:16.996Z",
+          "endedAt": "2026-12-23T14:34:17.863Z",
+          "input": "Write an honest 3-sentence morning handover for shift shift-1798036448742. Chore: chore-currency-formatting (applied=true). Overall gate passed=false (tests=true). SonarQube Cloud status=OK_STALE. Merge decision: held on branch nightsweep/review: SonarQube Cloud quality gate on main is OK_STALE, not OK. Local checks (tests and hygiene) passed=true. Be honest and do not confuse local checks with the SonarQube status. If SonarQube Cloud is NOT_CONNECTED, say it was not checked. Crash recovered=false.",
           "output": {
-            "id": "run_eb83455e-ff2c-4ed2-945d-fad09ffbe269",
+            "id": "run_d34d0156-d09f-433b-9857-d53edf33806b",
             "agentId": "briefing-agent",
-            "sessionId": "session_84f1b5c5-27fe-44ba-9e2d-c88325dfb74d",
-            "traceId": "trace_81425dae-7d6c-4bd0-8613-02892e3f2570",
-            "content": "Overnight crew scanned and applied chore-validator-email-formats with Tirion, successfully passing all local tests and code hygiene checks. However, the quality gate verification failed because the SonarQube Cloud status on main is currently OK_STALE rather than OK. Consequently, the merge decision is held on branch nightsweep/review until the remote quality gate is properly refreshed.",
+            "sessionId": "session_132cf399-164c-4aec-969f-d189803fa43c",
+            "traceId": "trace_81bc534f-0cd0-4306-9f89-c8330c613e47",
+            "content": "Overnight crew scanned and applied chore-currency-formatting successfully with Tirion, passing all local tests and hygiene checks. The overall gate failed because SonarQube Cloud status is currently OK_STALE on main instead of OK. Therefore, the merge decision is held on branch nightsweep/review until that gate is properly cleared.",
             "toolResults": [],
             "learningItems": 0,
             "memoriesWritten": 0
           },
-          "runtimeRunId": "run_eb83455e-ff2c-4ed2-945d-fad09ffbe269",
-          "runtimeTraceId": "trace_81425dae-7d6c-4bd0-8613-02892e3f2570"
+          "runtimeRunId": "run_d34d0156-d09f-433b-9857-d53edf33806b",
+          "runtimeTraceId": "trace_81bc534f-0cd0-4306-9f89-c8330c613e47"
         },
         {
           "nodeId": "write_morning_report",
           "kind": "tool",
           "status": "succeeded",
           "superstep": 6,
-          "startedAt": "2026-12-23T14:20:46.581Z",
-          "endedAt": "2026-12-23T14:20:46.582Z",
+          "startedAt": "2026-12-23T14:34:17.864Z",
+          "endedAt": "2026-12-23T14:34:17.865Z",
           "input": {
-            "id": "run_eb83455e-ff2c-4ed2-945d-fad09ffbe269",
+            "id": "run_d34d0156-d09f-433b-9857-d53edf33806b",
             "agentId": "briefing-agent",
-            "sessionId": "session_84f1b5c5-27fe-44ba-9e2d-c88325dfb74d",
-            "traceId": "trace_81425dae-7d6c-4bd0-8613-02892e3f2570",
-            "content": "Overnight crew scanned and applied chore-validator-email-formats with Tirion, successfully passing all local tests and code hygiene checks. However, the quality gate verification failed because the SonarQube Cloud status on main is currently OK_STALE rather than OK. Consequently, the merge decision is held on branch nightsweep/review until the remote quality gate is properly refreshed.",
+            "sessionId": "session_132cf399-164c-4aec-969f-d189803fa43c",
+            "traceId": "trace_81bc534f-0cd0-4306-9f89-c8330c613e47",
+            "content": "Overnight crew scanned and applied chore-currency-formatting successfully with Tirion, passing all local tests and hygiene checks. The overall gate failed because SonarQube Cloud status is currently OK_STALE on main instead of OK. Therefore, the merge decision is held on branch nightsweep/review until that gate is properly cleared.",
             "toolResults": [],
             "learningItems": 0,
             "memoriesWritten": 0
           },
           "output": {
-            "id": "tool_call_62902ada-5505-433e-8a40-34f7784dc49e",
+            "id": "tool_call_c043d736-5957-4e01-9128-94ee6c7afeb0",
             "name": "write_morning_report",
             "ok": true,
             "content": {
@@ -793,7 +919,7 @@
             }
           },
           "toolResult": {
-            "id": "tool_call_62902ada-5505-433e-8a40-34f7784dc49e",
+            "id": "tool_call_c043d736-5957-4e01-9128-94ee6c7afeb0",
             "name": "write_morning_report",
             "ok": true,
             "content": {
@@ -811,10 +937,10 @@
           "kind": "output",
           "status": "succeeded",
           "superstep": 7,
-          "startedAt": "2026-12-23T14:20:46.583Z",
-          "endedAt": "2026-12-23T14:20:46.584Z",
-          "input": "Overnight crew scanned and applied chore-validator-email-formats with Tirion, successfully passing all local tests and code hygiene checks. However, the quality gate verification failed because the SonarQube Cloud status on main is currently OK_STALE rather than OK. Consequently, the merge decision is held on branch nightsweep/review until the remote quality gate is properly refreshed.",
-          "output": "Overnight crew scanned and applied chore-validator-email-formats with Tirion, successfully passing all local tests and code hygiene checks. However, the quality gate verification failed because the SonarQube Cloud status on main is currently OK_STALE rather than OK. Consequently, the merge decision is held on branch nightsweep/review until the remote quality gate is properly refreshed."
+          "startedAt": "2026-12-23T14:34:17.867Z",
+          "endedAt": "2026-12-23T14:34:17.867Z",
+          "input": "Overnight crew scanned and applied chore-currency-formatting successfully with Tirion, passing all local tests and hygiene checks. The overall gate failed because SonarQube Cloud status is currently OK_STALE on main instead of OK. Therefore, the merge decision is held on branch nightsweep/review until that gate is properly cleared.",
+          "output": "Overnight crew scanned and applied chore-currency-formatting successfully with Tirion, passing all local tests and hygiene checks. The overall gate failed because SonarQube Cloud status is currently OK_STALE on main instead of OK. Therefore, the merge decision is held on branch nightsweep/review until that gate is properly cleared."
         }
       ]
     },

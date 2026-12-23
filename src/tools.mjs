@@ -247,7 +247,20 @@ export function createNightSweepTools({
         details: ''
       };
 
-      if (!branch || !applied || choreId === 'none') {
+      // A previous cycle may have held commits on nightsweep/review because the
+      // SonarQube status was not OK yet (for example OK_STALE while analysis lagged).
+      // Later cycles must reconsider that held branch even if this cycle applied nothing,
+      // so an OK gate on the latest main can still merge.
+      let heldReview = false;
+      if (mode !== 'dry-run') {
+        try {
+          const ahead = git(repoRoot, ['rev-list', '--count', 'main..nightsweep/review']).trim();
+          heldReview = Number(ahead) > 0;
+        } catch (e) {
+          heldReview = false;
+        }
+      }
+      if ((!branch || !applied || choreId === 'none') && !heldReview) {
         if (mode !== 'dry-run') {
           result.mergeDecision = 'nothing to merge';
           result.passed = false;
@@ -256,7 +269,8 @@ export function createNightSweepTools({
         }
       }
 
-      const useBranch = mode !== 'dry-run' && branch && applied;
+      if (heldReview && !branch) branch = 'nightsweep/review';
+      const useBranch = mode !== 'dry-run' && ((branch && applied) || heldReview);
       try {
         const checkRoot = useBranch ? reviewWorktreePath(repoRoot) : repoRoot;
         if (useBranch) ensureReviewWorktree(repoRoot, branch, checkRoot);

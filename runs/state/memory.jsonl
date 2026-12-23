@@ -3,3 +3,4 @@
 {"choreId":"chore-validator-payload","summary":"attempted, not applied: Validate malformed payloads and empty items in validator","timestamp":"2026-12-23T14:15:10.229Z"}
 {"choreId":"chore-invoice-empty-items","summary":"Add test cases for empty invoice items array","timestamp":"2026-12-23T14:18:27.738Z"}
 {"choreId":"chore-validator-email-formats","summary":"Add comprehensive email format edge cases in validator","timestamp":"2026-12-23T14:20:45.371Z"}
+{"choreId":"chore-currency-formatting","summary":"Add currency formatting edge-case tests","timestamp":"2026-12-23T14:34:16.577Z"}

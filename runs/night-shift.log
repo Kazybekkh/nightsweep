@@ -11,3 +11,8 @@
 [2026-12-23T14:20:36.708Z] [14:20:36 UTC] [INFO] [system] daemon restarted to load morning report fix (previous daemon pid 880123 stopped at 2026-12-23T14:20:35Z) (pid 883594, interval 12 min)
 [2026-12-23T14:20:36.717Z] [14:20:36 UTC] [INFO] [orchestrator] Starting shift shift-1798035636709 (mode=live)
 [2026-12-23T14:20:46.586Z] [14:20:46 UTC] [WARN] [gatekeeper] Shift shift-1798035636709 finished: status=succeeded, chore=chore-validator-email-formats, applied=true, gatePassed=false, sonar=OK_STALE, merged=false, decision=held on branch nightsweep/review: SonarQube Cloud quality gate on main is OK_STALE, not OK
+[2026-12-23T14:32:46.689Z] [14:32:46 UTC] [INFO] [orchestrator] Starting shift shift-1798036366687 (mode=live)
+[2026-12-23T14:32:48.216Z] [14:32:48 UTC] [WARN] [gatekeeper] Shift shift-1798036366687 finished: status=succeeded, chore=chore-currency-formatting, applied=false, gatePassed=false, sonar=NOT_CONNECTED, merged=false, decision=nothing to merge
+[2026-12-23T14:34:08.741Z] [14:34:08 UTC] [INFO] [system] daemon restarted to load review-branch worktree fix, because committed runs/ changes on main blocked switching to the review branch (previous daemon pid 883594 stopped at 2026-12-23T14:34:07Z) (pid 900189, interval 12 min)
+[2026-12-23T14:34:08.750Z] [14:34:08 UTC] [INFO] [orchestrator] Starting shift shift-1798036448742 (mode=live)
+[2026-12-23T14:34:17.869Z] [14:34:17 UTC] [WARN] [gatekeeper] Shift shift-1798036448742 finished: status=succeeded, chore=chore-currency-formatting, applied=true, gatePassed=false, sonar=OK_STALE, merged=false, decision=held on branch nightsweep/review: SonarQube Cloud quality gate on main is OK_STALE, not OK

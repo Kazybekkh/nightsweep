@@ -18,7 +18,7 @@ NightSweep uses the strongest integration pattern between both tools:
 2. **Orchestrated on Omega**: Every shift runs as a crash-safe `AgentWorkflowRunner` workflow (`@future-agi/omega-core`) with durable memory (`@future-agi/omega-memory` `FileMemoryStore`) and atomic disk checkpointing after every superstep.
 3. **Omega delegates code changes to Tirion**: During each shift, the Omega workflow invokes `tirion --prompt` through the `run_tirion_fix` tool step to perform the actual code edit.
 4. **Quality gate and merge rule**: Tirion makes each change on the local review branch `nightsweep/review`. The `verify_quality_gate` step checks that branch with the unit tests and hygiene rules, then decides:
-   - SonarQube Cloud connected (`SONAR_TOKEN` and `SONAR_PROJECT_KEY` set): the branch is merged into `main` only if the local checks pass and SonarQube Cloud reports quality gate `OK`.
+   - SonarQube Cloud connected: the project is public, so the gate reads `https://sonarcloud.io/api/qualitygates/project_status?projectKey=Kazybekkh_nightsweep` without a token. The branch is merged into `main` only if the local checks pass and that status is `OK`. A status of `NONE` (not computed yet), `ERROR`, or `OK` reported for an older `main` commit than the local `main` does not count as OK.
    - SonarQube Cloud not connected: the change stays on `nightsweep/review` and is not merged into `main`. The log and morning report say SonarQube Cloud is not connected. Set `NIGHTSWEEP_ALLOW_MERGE_WITHOUT_SONAR=1` to merge on local checks only; the report still says SonarQube Cloud was not connected.
 
 The chore list lives in `chores/queue.json` and is read at the start of every shift, so chores can be added while the daemon runs.
@@ -121,7 +121,11 @@ npm run report
 
 - **Tirion** (Sonar) - primary coding agent used to scaffold and build `sample-app/`, `src/`, and tests, and invoked at runtime by the Mechanic tool step
 - **Omega** (Future AGI) - `@future-agi/omega-core`, `@future-agi/omega-sdk`, `@future-agi/omega-memory`
-- **Grok Bot** - assisted with initial project planning, debugging Omega provider registration, and git/CI setup
+- **Grok Bot** - an AI assistant used besides Tirion. It planned the project, wrote the review-branch merge gate, the chore queue, the live pull-the-plug mode and the demo recording scripts, debugged the Omega provider registration, fixed SonarQube code smells, and handled git setup. Tirion wrote the sample app and the first version of the agent code, and Tirion makes every code change the overnight agents propose.
+
+## SonarQube Cloud
+
+Project: https://sonarcloud.io/project/overview?id=Kazybekkh_nightsweep (organization `kazybekkh`, Automatic Analysis on `main`).
 
 ## License
 

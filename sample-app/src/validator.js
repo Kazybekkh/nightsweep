@@ -3,7 +3,7 @@ export function isValidEmail(email) {
     return false;
   }
   // Simple robust regex for email validation
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const emailRegex = /^[^\s@]+@[^\s@.]+\.[^\s@]+$/;
   return emailRegex.test(email);
 }
 
@@ -38,10 +38,10 @@ export function validateInvoicePayload(payload) {
       if (!item || typeof item.description !== 'string' || item.description.trim() === '') {
         errors.push(`Item at index ${index} must have a description.`);
       }
-      if (typeof item.qty !== 'number' || item.qty <= 0 || isNaN(item.qty)) {
+      if (typeof item.qty !== 'number' || item.qty <= 0 || Number.isNaN(item.qty)) {
         errors.push(`Item at index ${index} must have a positive quantity.`);
       }
-      if (typeof item.unitPrice !== 'number' || item.unitPrice < 0 || isNaN(item.unitPrice)) {
+      if (typeof item.unitPrice !== 'number' || item.unitPrice < 0 || Number.isNaN(item.unitPrice)) {
         errors.push(`Item at index ${index} must have a non-negative unit price.`);
       }
     });

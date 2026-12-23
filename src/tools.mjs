@@ -7,6 +7,8 @@ import { execFileSync, spawnSync } from 'node:child_process';
 function sonarLabel(status) {
   if (!status || status === 'NOT_CONNECTED') return 'not connected (not checked, not claimed as passed)';
   if (status === 'OK') return 'OK';
+  if (status === 'OK_STALE') return 'OK on an older main commit (waiting for SonarQube Cloud to analyze the latest main)';
+  if (status === 'NOT_COMPUTED') return 'not computed yet';
   return status;
 }
 
@@ -266,22 +268,42 @@ export function createNightSweepTools({
         result.localChecksPassed = result.testsPassed && result.hygienePassed;
 
         // SonarQube Cloud. Only a real OK from the API counts as a Sonar pass.
+        // The project is public, so the quality gate status can be read without a token.
+        const key = process.env.SONAR_PROJECT_KEY || 'Kazybekkh_nightsweep';
         const token = process.env.SONAR_TOKEN;
-        const key = process.env.SONAR_PROJECT_KEY;
-        if (token && key) {
-          result.sonarConnected = true;
-          try {
-            const url = 'https://sonarcloud.io/api/qualitygates/project_status?projectKey=' + encodeURIComponent(key) + (branch && useBranch ? '&branch=' + encodeURIComponent(branch) : '');
-            const res = await fetch(url, { headers: { Authorization: 'Bearer ' + token } });
-            if (res.ok) {
-              const data = await res.json();
-              result.sonarStatus = data?.projectStatus?.status || 'UNKNOWN';
-            } else {
-              result.sonarStatus = 'API_ERROR_' + res.status;
-            }
-          } catch (err) {
-            result.sonarStatus = 'FETCH_FAILED';
+        result.sonarMainCommit = null;
+        try {
+          const headers = token ? { Authorization: 'Bearer ' + token } : {};
+          const url = 'https://sonarcloud.io/api/qualitygates/project_status?projectKey=' + encodeURIComponent(key);
+          const res = await fetch(url, { headers });
+          if (res.ok) {
+            const data = await res.json();
+            result.sonarConnected = true;
+            result.sonarStatus = data?.projectStatus?.status || 'UNKNOWN';
+            if (result.sonarStatus === 'NONE') result.sonarStatus = 'NOT_COMPUTED';
+          } else if (res.status === 404) {
+            result.sonarStatus = 'NOT_CONNECTED';
+          } else {
+            result.sonarConnected = true;
+            result.sonarStatus = 'API_ERROR_' + res.status;
           }
+          const br = await fetch('https://sonarcloud.io/api/project_branches/list?project=' + encodeURIComponent(key), { headers });
+          if (br.ok) {
+            const bd = await br.json();
+            const mainBranch = (bd.branches || []).find((b) => b.isMain);
+            result.sonarMainCommit = mainBranch?.commit?.sha || null;
+            result.sonarAnalysisDate = mainBranch?.analysisDate || null;
+          }
+        } catch (err) {
+          result.sonarStatus = 'FETCH_FAILED';
+        }
+        // The gate on main only describes what Sonar analyzed. If main moved after the last
+        // analysis, the reported status is stale and does not count as OK.
+        let localMain = null;
+        try { localMain = git(repoRoot, ['rev-parse', 'main']).trim(); } catch (e) {}
+        result.sonarUpToDate = Boolean(result.sonarMainCommit && localMain && result.sonarMainCommit === localMain);
+        if (result.sonarStatus === 'OK' && !result.sonarUpToDate) {
+          result.sonarStatus = 'OK_STALE';
         }
         result.sonarPassed = result.sonarStatus === 'OK';
 
@@ -295,7 +317,7 @@ export function createNightSweepTools({
               result.merged = true;
               result.mergeDecision = 'merged into main: SonarQube Cloud quality gate OK';
             } else {
-              result.mergeDecision = 'not merged: SonarQube Cloud quality gate is ' + result.sonarStatus;
+              result.mergeDecision = 'held on branch ' + branch + ': SonarQube Cloud quality gate on main is ' + result.sonarStatus + ', not OK';
             }
           } else if (process.env.NIGHTSWEEP_ALLOW_MERGE_WITHOUT_SONAR === '1') {
             git(repoRoot, ['checkout', '-q', 'main']);

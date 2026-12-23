@@ -16,7 +16,7 @@ export class Ledger {
     if (!entry.account || typeof entry.account !== 'string') {
       throw new Error('Entry must have a valid account string.');
     }
-    if (typeof entry.amount !== 'number' || isNaN(entry.amount)) {
+    if (typeof entry.amount !== 'number' || Number.isNaN(entry.amount)) {
       throw new TypeError('Entry amount must be a number.');
     }
 

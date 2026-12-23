@@ -8,15 +8,15 @@ const command = args[0] || "once";
 function parseIntervalMinutes() {
   const minIdx = args.indexOf("--interval-minutes");
   if (minIdx !== -1 && args[minIdx + 1]) {
-    return parseFloat(args[minIdx + 1]);
+    return Number.parseFloat(args[minIdx + 1]);
   }
   const secIdx = args.indexOf("--interval-seconds");
   if (secIdx !== -1 && args[secIdx + 1]) {
-    return parseFloat(args[secIdx + 1]) / 60;
+    return Number.parseFloat(args[secIdx + 1]) / 60;
   }
   const envVal = process.env.NIGHTSWEEP_INTERVAL_MINUTES;
   if (envVal) {
-    return parseFloat(envVal);
+    return Number.parseFloat(envVal);
   }
   return 15;
 }

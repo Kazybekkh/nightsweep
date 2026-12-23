@@ -1,5 +1,5 @@
 export function calculateLineTotal(qty, unitPrice) {
-  if (typeof qty !== 'number' || typeof unitPrice !== 'number' || isNaN(qty) || isNaN(unitPrice)) {
+  if (typeof qty !== 'number' || typeof unitPrice !== 'number' || Number.isNaN(qty) || Number.isNaN(unitPrice)) {
     throw new TypeError('Quantity and unit price must be valid numbers.');
   }
   if (qty < 0 || unitPrice < 0) {
@@ -43,7 +43,7 @@ export function calculateInvoiceSummary(items, taxRate = 0, discountPercent = 0)
 }
 
 export function formatCurrency(amount, currency = 'USD') {
-  if (typeof amount !== 'number' || isNaN(amount)) {
+  if (typeof amount !== 'number' || Number.isNaN(amount)) {
     throw new TypeError('Amount must be a valid number.');
   }
   try {

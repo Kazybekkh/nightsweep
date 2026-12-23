@@ -108,7 +108,19 @@ test('Validator core functionality', () => {
   assert.equal(isValidEmail(['test@example.com']), false);
 
   assert.equal(isValidInvoiceId('INV-2023-0001'), true);
-  assert.equal(isValidInvoiceId('INV-23-1'), false);
+  assert.equal(isValidInvoiceId('INV-1999-9999'), true);
+  assert.equal(isValidInvoiceId('INV-2023-123'), false);
+  assert.equal(isValidInvoiceId('INV-2023-12345'), false);
+  assert.equal(isValidInvoiceId('INV-23-0001'), false);
+  assert.equal(isValidInvoiceId('INV-ABCD-0001'), false);
+  assert.equal(isValidInvoiceId('INC-2023-0001'), false);
+  assert.equal(isValidInvoiceId('inv-2023-0001'), false);
+  assert.equal(isValidInvoiceId('INV-2023-0001-EXTRA'), false);
+  assert.equal(isValidInvoiceId(null), false);
+  assert.equal(isValidInvoiceId(undefined), false);
+  assert.equal(isValidInvoiceId(12345), false);
+  assert.equal(isValidInvoiceId({}), false);
+  assert.equal(isValidInvoiceId(['INV-2023-0001']), false);
 
   const payload = {
     invoiceId: 'INV-2023-0042',

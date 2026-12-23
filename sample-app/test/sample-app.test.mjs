@@ -25,6 +25,37 @@ test('Invoice calculations and formatting', () => {
   assert.throws(() => formatCurrency('abc'), TypeError);
 });
 
+test('calculateInvoiceSummary zero tax, negative tax validation, and boundary discounts', () => {
+  // Zero tax
+  const summaryZeroTax = calculateInvoiceSummary([
+    { qty: 2, unitPrice: 50 }
+  ], 0, 10);
+  assert.equal(summaryZeroTax.subtotal, 100);
+  assert.equal(summaryZeroTax.discountAmount, 10);
+  assert.equal(summaryZeroTax.taxAmount, 0);
+  assert.equal(summaryZeroTax.total, 90);
+
+  // Negative tax validation
+  assert.throws(() => calculateInvoiceSummary([{ qty: 1, unitPrice: 100 }], -5, 0), RangeError);
+
+  // Boundary discounts: 0% and 100%
+  const summary0Discount = calculateInvoiceSummary([{ qty: 1, unitPrice: 100 }], 10, 0);
+  assert.equal(summary0Discount.subtotal, 100);
+  assert.equal(summary0Discount.discountAmount, 0);
+  assert.equal(summary0Discount.taxAmount, 10);
+  assert.equal(summary0Discount.total, 110);
+
+  const summary100Discount = calculateInvoiceSummary([{ qty: 1, unitPrice: 100 }], 10, 100);
+  assert.equal(summary100Discount.subtotal, 100);
+  assert.equal(summary100Discount.discountAmount, 100);
+  assert.equal(summary100Discount.taxAmount, 0);
+  assert.equal(summary100Discount.total, 0);
+
+  // Out of bounds discounts (< 0, > 100)
+  assert.throws(() => calculateInvoiceSummary([{ qty: 1, unitPrice: 100 }], 10, -1), RangeError);
+  assert.throws(() => calculateInvoiceSummary([{ qty: 1, unitPrice: 100 }], 10, 101), RangeError);
+});
+
 test('Ledger core functionality', () => {
   const ledger = new Ledger();
   ledger.addEntry({ id: 'E1', account: 'assets', amount: 500, description: 'Capital' });

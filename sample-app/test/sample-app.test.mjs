@@ -109,6 +109,37 @@ test('Ledger core functionality', () => {
   }, /Duplicate entry id/);
 });
 
+test('Ledger.addEntry validation for invalid entries', () => {
+  const ledger = new Ledger();
+
+  // Missing id
+  assert.throws(() => ledger.addEntry({ account: 'assets', amount: 100 }), /id/);
+  assert.throws(() => ledger.addEntry({ id: '', account: 'assets', amount: 100 }), /id/);
+  assert.throws(() => ledger.addEntry({ id: null, account: 'assets', amount: 100 }), /id/);
+  assert.throws(() => ledger.addEntry({ id: undefined, account: 'assets', amount: 100 }), /id/);
+
+  // Missing or non-string account
+  assert.throws(() => ledger.addEntry({ id: 'E4', amount: 100 }), /account/);
+  assert.throws(() => ledger.addEntry({ id: 'E5', account: '', amount: 100 }), /account/);
+  assert.throws(() => ledger.addEntry({ id: 'E6', account: null, amount: 100 }), /account/);
+  assert.throws(() => ledger.addEntry({ id: 'E7', account: 123, amount: 100 }), /account/);
+  assert.throws(() => ledger.addEntry({ id: 'E8', account: {}, amount: 100 }), /account/);
+
+  // Non-numeric amount
+  assert.throws(() => ledger.addEntry({ id: 'E9', account: 'assets', amount: '100' }), TypeError);
+  assert.throws(() => ledger.addEntry({ id: 'E10', account: 'assets', amount: null }), TypeError);
+  assert.throws(() => ledger.addEntry({ id: 'E11', account: 'assets', amount: undefined }), TypeError);
+  assert.throws(() => ledger.addEntry({ id: 'E12', account: 'assets', amount: NaN }), TypeError);
+  assert.throws(() => ledger.addEntry({ id: 'E13', account: 'assets', amount: {} }), TypeError);
+
+  // Non-object entry (arrays are typeof object in JS, so [] evaluates entry.id as undefined)
+  assert.throws(() => ledger.addEntry(null), TypeError);
+  assert.throws(() => ledger.addEntry(undefined), TypeError);
+  assert.throws(() => ledger.addEntry('not-an-object'), TypeError);
+  assert.throws(() => ledger.addEntry(123), TypeError);
+  assert.throws(() => ledger.addEntry([]), /id/);
+});
+
 test('Validator core functionality', () => {
   assert.equal(isValidEmail('test@example.com'), true);
   assert.equal(isValidEmail('user.name+tag@sub.domain.org'), true);

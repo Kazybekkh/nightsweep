@@ -12,6 +12,22 @@ function sonarLabel(status) {
   return status;
 }
 
+function reviewWorktreePath(repoRoot) {
+  return join(repoRoot, '.nightsweep-review');
+}
+
+function ensureReviewWorktree(repoRoot, branch, worktree) {
+  if (existsSync(join(worktree, '.git'))) {
+    const current = git(worktree, ['rev-parse', '--abbrev-ref', 'HEAD']).trim();
+    if (current !== branch) git(worktree, ['checkout', '-q', branch]);
+    return;
+  }
+  try { git(repoRoot, ['worktree', 'prune']); } catch (e) {}
+  const hasReview = git(repoRoot, ['branch', '--list', branch]).trim() !== '';
+  if (hasReview) git(repoRoot, ['worktree', 'add', '-q', worktree, branch]);
+  else git(repoRoot, ['worktree', 'add', '-q', '-b', branch, worktree, 'main']);
+}
+
 function git(cwd, args) {
   return execFileSync('/usr/bin/git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 }
@@ -137,7 +153,10 @@ export function createNightSweepTools({
 
       // Live mode. Work happens on a local review branch so main is only
       // changed by an explicit merge after the gate check.
+      // The review branch is checked out in a separate git worktree, so the main
+      // working tree (including the runs/ logs the daemon keeps writing) is never switched.
       const branch = 'nightsweep/review';
+      const worktree = reviewWorktreePath(repoRoot);
       let sessionId = null;
       let exitCode = 1;
       let applied = false;
@@ -146,16 +165,12 @@ export function createNightSweepTools({
       let baseCommit = null;
 
       try {
-        const dirty = git(repoRoot, ['status', '--porcelain', '--', 'sample-app', 'chores']).trim();
+        ensureReviewWorktree(repoRoot, branch, worktree);
+        const dirty = git(worktree, ['status', '--porcelain', '--', 'sample-app']).trim();
         if (dirty) {
-          throw new Error('sample-app has uncommitted changes before the chore started; refusing to mix them in: ' + dirty.replace(/\n/g, '; '));
+          git(worktree, ['checkout', '-q', '--', 'sample-app']);
         }
-        const current = git(repoRoot, ['rev-parse', '--abbrev-ref', 'HEAD']).trim();
-        if (current !== 'main') git(repoRoot, ['checkout', '-q', 'main']);
-        baseCommit = git(repoRoot, ['rev-parse', 'HEAD']).trim();
-        const hasReview = git(repoRoot, ['branch', '--list', branch]).trim() !== '';
-        if (hasReview) git(repoRoot, ['checkout', '-q', branch]);
-        else git(repoRoot, ['checkout', '-q', '-b', branch, 'main']);
+        baseCommit = git(worktree, ['rev-parse', 'HEAD']).trim();
 
         const tirionBin = process.env.TIRION_BIN || join(process.env.HOME || '/root', '.local', 'bin', 'tirion');
         const prompt = 'Fix chore ' + choreId + ': ' + title + '. Target file: ' + targetFile + '. Instructions: ' + instructions +
@@ -165,7 +180,7 @@ export function createNightSweepTools({
           '--build-base-model', tirionModel,
           '--prompt', prompt
         ], {
-          cwd: repoRoot,
+          cwd: worktree,
           timeout: 240000,
           encoding: 'utf8',
           env: process.env
@@ -176,25 +191,23 @@ export function createNightSweepTools({
         if (sessMatch) sessionId = sessMatch[0];
         summary = combined.slice(-600) || ('Tirion finished ' + choreId);
 
-        const changed = git(repoRoot, ['status', '--porcelain', '--', 'sample-app']).split('\n').filter(Boolean);
+        const changed = git(worktree, ['status', '--porcelain', '--', 'sample-app']).split('\n').filter(Boolean);
         changedFiles = changed.map((l) => l.slice(3).trim());
-        const outside = git(repoRoot, ['status', '--porcelain']).split('\n').filter(Boolean)
+        const outside = git(worktree, ['status', '--porcelain']).split('\n').filter(Boolean)
           .map((l) => l.slice(3).trim())
           .filter((f) => !f.startsWith('sample-app/') && !f.startsWith('runs/') && f !== 'node_modules');
 
         if (exitCode === 0 && changedFiles.length > 0 && outside.length === 0) {
-          git(repoRoot, ['add', '--', 'sample-app']);
-          git(repoRoot, ['commit', '-q', '-m', 'NightSweep: ' + choreId + ' (' + title + ') via Tirion ' + (sessionId || '')]);
+          git(worktree, ['add', '--', 'sample-app']);
+          git(worktree, ['commit', '-q', '-m', 'NightSweep: ' + choreId + ' (' + title + ') via Tirion ' + (sessionId || '')]);
           applied = true;
         } else if (outside.length > 0) {
           summary = 'Tirion changed files outside sample-app/: ' + outside.join(', ') + '. Change discarded. ' + summary;
-          // Discard only the sample-app changes from this chore; never touch other files.
-          git(repoRoot, ['checkout', '-q', '--', 'sample-app']);
+          git(worktree, ['checkout', '-q', '--', 'sample-app']);
         } else if (changedFiles.length === 0) {
           summary = 'Tirion made no changes to sample-app/. ' + summary;
         }
         if (memory && applied) {
-          // Recorded as attempted so the daemon moves on; the merge decision is recorded separately.
           await memory.recordCompletedChore(choreId, title);
         } else if (memory) {
           await memory.recordCompletedChore(choreId, 'attempted, not applied: ' + title);
@@ -203,10 +216,8 @@ export function createNightSweepTools({
         exitCode = 1;
         applied = false;
         summary = 'Tirion step error for ' + choreId + ': ' + err.message;
-        try { git(repoRoot, ['checkout', '-q', '--', 'sample-app']); } catch (e) {}
+        try { git(worktree, ['checkout', '-q', '--', 'sample-app']); } catch (e) {}
       }
-
-      try { git(repoRoot, ['checkout', '-q', 'main']); } catch (e) {}
 
       const result = { choreId, applied, sessionId, exitCode, branch, baseCommit, changedFiles, summary };
       appendEffect(runsDir, 'run_tirion_fix', input, result);
@@ -247,10 +258,11 @@ export function createNightSweepTools({
 
       const useBranch = mode !== 'dry-run' && branch && applied;
       try {
-        if (useBranch) git(repoRoot, ['checkout', '-q', branch]);
+        const checkRoot = useBranch ? reviewWorktreePath(repoRoot) : repoRoot;
+        if (useBranch) ensureReviewWorktree(repoRoot, branch, checkRoot);
 
         const testRes = spawnSync(process.execPath, ['--test', 'sample-app/test/sample-app.test.mjs'], {
-          cwd: repoRoot,
+          cwd: checkRoot,
           encoding: 'utf8',
           timeout: 60000
         });
@@ -258,7 +270,7 @@ export function createNightSweepTools({
         const testLines = (testRes.stdout || '').split('\n').filter((l) => /^. (tests|pass|fail) /.test(l));
         result.details += testLines.join('; ');
 
-        for (const file of listSourceFiles(join(repoRoot, 'sample-app', 'src'))) {
+        for (const file of listSourceFiles(join(checkRoot, 'sample-app', 'src'))) {
           const content = readFileSync(file, 'utf8');
           if (/\beval\s*\(/.test(content) || content.split('\n').some((line) => line.trimStart().startsWith('var ')) || /console\.log\(/.test(content) || /\bdebugger\b/.test(content)) {
             result.hygienePassed = false;
@@ -312,7 +324,6 @@ export function createNightSweepTools({
             result.mergeDecision = 'not merged: local tests or hygiene checks failed';
           } else if (result.sonarConnected) {
             if (result.sonarPassed) {
-              git(repoRoot, ['checkout', '-q', 'main']);
               git(repoRoot, ['merge', '-q', '--no-ff', '-m', 'Merge ' + branch + ' (SonarQube quality gate OK)', branch]);
               result.merged = true;
               result.mergeDecision = 'merged into main: SonarQube Cloud quality gate OK';
@@ -320,7 +331,6 @@ export function createNightSweepTools({
               result.mergeDecision = 'held on branch ' + branch + ': SonarQube Cloud quality gate on main is ' + result.sonarStatus + ', not OK';
             }
           } else if (process.env.NIGHTSWEEP_ALLOW_MERGE_WITHOUT_SONAR === '1') {
-            git(repoRoot, ['checkout', '-q', 'main']);
             git(repoRoot, ['merge', '-q', '--no-ff', '-m', 'Merge ' + branch + ' (local checks passed; SonarQube Cloud not connected)', branch]);
             result.merged = true;
             result.mergeDecision = 'merged into main on local checks only: SonarQube Cloud not connected';
@@ -336,10 +346,6 @@ export function createNightSweepTools({
       } catch (err) {
         result.details += '; gate error: ' + err.message;
         result.passed = false;
-      } finally {
-        try {
-          if (git(repoRoot, ['rev-parse', '--abbrev-ref', 'HEAD']).trim() !== 'main') git(repoRoot, ['checkout', '-q', 'main']);
-        } catch (e) {}
       }
 
       appendEffect(runsDir, 'verify_quality_gate', input, result);
